@@ -11,7 +11,7 @@ Acuan: [PRD.md](../PRD.md) (FR-09–FR-14, bagian 3.6, 3.7, 4.3, 5.3, 6.7–6.9,
 
 Sesuai [NEXT.md bagian 1.1 #1](../NEXT.md#L15) dan [ERD.md bagian 9](../ERD.md#L407):
 
-- [ ] **Putuskan penanganan peserta sah yang terlewat saat publish**:
+- [x] **Putuskan penanganan peserta sah yang terlewat saat publish**:
   - Pilihan usulan: pada pertemuan `published`, `admin` (bukan `scanner`) boleh menambahkan peserta dari master ke `meeting_participants` dengan konfirmasi dan tercatat di `audit_logs` (`meeting.participant_added`).
   - Jika disetujui: catat keputusan di [NEXT.md bagian 5](../NEXT.md#L196) dan implementasikan methodnya di `MeetingService` (skema DB tidak berubah). Jika ditolak: pastikan tetap tidak ada penambahan pasca-publish.
 
@@ -21,10 +21,10 @@ Sesuai [NEXT.md bagian 1.1 #1](../NEXT.md#L15) dan [ERD.md bagian 9](../ERD.md#L
 
 Satu-satunya tempat logika pivot menjadi snapshot dan transisi lifecycle pertemuan ([PRD.md 5.3](../PRD.md#L307), [ERD.md 6.1 & 6.5](../ERD.md#L290-L310)):
 
-- [ ] **Pembuatan & pembaruan pertemuan (`draft`)**:
+- [x] **Pembuatan & pembaruan pertemuan (`draft`)**:
   - Jika `meeting_type_id` dipilih dan judul masih kosong, bantu isi dari `meeting_types.default_title`.
   - Validasi pertemuan tidak boleh mengubah `meeting_type_id` atau detail inti secara merusak setelah `published`/`closed`.
-- [ ] **`publish(Meeting $meeting, User $actor)`**:
+- [x] **`publish(Meeting $meeting, User $actor)`**:
   - Pastikan status saat ini adalah `draft` dan user berhak (`GroupScope` & `admin`).
   - Jalankan dalam `DB::transaction()`:
     - Hitung kandidat aktif (`participants.is_active = 1` dan `participants.deleted_at IS NULL`) dari `meeting_type_participant`.
@@ -34,42 +34,42 @@ Satu-satunya tempat logika pivot menjadi snapshot dan transisi lifecycle pertemu
     - Ubah `status = MeetingStatus::Published`, `published_at = now()`.
     - Catat `audit_logs` via `AuditLogger` dengan action `meeting.published` (`meta`: `snapshot_count`, `excluded_inactive_count`).
   - Kembalikan ringkasan hasil publish (jumlah snapshot & jumlah nonaktif yang dikecualikan) untuk peringatan UI.
-- [ ] **`clone(Meeting $source, User $actor)`**:
+- [x] **`clone(Meeting $source, User $actor)`**:
   - Salin `group_id`, `meeting_type_id`, `title`, `location`, serta daftar `meeting_agendas` (`sort_order`, `title`, `description`) dalam `DB::transaction()`.
   - **Jangan** menyalin `meeting_participants`, `attendances`, `minutes`, `published_at`, atau `closed_at`.
   - Set `status = MeetingStatus::Draft`, `uid` ULID baru, `created_by = $actor->id`, dan kosongkan/wajibkan pengisian ulang `starts_at` & `ends_at` (FR-11, PRD 3.6).
-- [ ] **Penghapusan `draft`**:
+- [x] **Penghapusan `draft`**:
   - Pastikan hanya `draft` yang bisa dihapus (terjaga di `MeetingPolicy` dan service).
 
 ---
 
 ## 2. Resource & UI Pertemuan di Filament (`MeetingResource`)
 
-- [ ] **Form Pertemuan**:
+- [x] **Form Pertemuan**:
   - `meeting_type_id` (Jenis Musy aktif dalam `GroupScope`), `title`, `location`, `starts_at`, `ends_at` (opsional), `group_id` (dalam `GroupScope`).
   - Form tetap bebas diedit selama `draft`; batasi perubahan field struktural setelah `published`/`closed`.
-- [ ] **Pengelolaan Agenda (`meeting_agendas`)**:
+- [x] **Pengelolaan Agenda (`meeting_agendas`)**:
   - Repeater atau RelationManager dengan kolom `sort_order`, `title`, `description`.
   - Boleh ditambah/diubah/dihapus selama status pertemuan **belum `closed`** (PRD 3.7); terkunci saat `closed`.
-- [ ] **Aksi Pertemuan pada Tabel / Halaman Detail**:
+- [x] **Aksi Pertemuan pada Tabel / Halaman Detail**:
   - **"Publikasikan"** (hanya saat `draft`): tampilkan modal konfirmasi singkat berisi perkiraan jumlah peserta aktif yang akan di-snapshot dan peringatan bila ada peserta nonaktif yang dikecualikan; tampilkan notifikasi hasil setelah publish.
   - **"Duplikat"** (clone): membuat `draft` baru lalu arahkan ke halaman edit `draft` baru agar admin langsung mengisi jadwal `starts_at` / `ends_at`.
   - **"Hapus"**: hanya aktif/tampil untuk status `draft` (FR-14).
-- [ ] **Halaman Detail Pertemuan (Tahap Awal)**:
+- [x] **Halaman Detail Pertemuan (Tahap Awal)**:
   - Tampilkan informasi pertemuan, status (`draft`/`published`/`closed`), jumlah peserta snapshot, daftar agenda, dan tautan ke Daftar Hadir Live (`/meetings/{meeting:uid}/live` — diaktifkan penuh di Tahap 7).
 
 ---
 
 ## 3. Pengujian Otomatis & Pemeriksaan Kualitas
 
-- [ ] **Unit/Feature Test — `MeetingService` (Inti Risiko Tahap 5)**:
+- [x] **Unit/Feature Test — `MeetingService` (Inti Risiko Tahap 5)**:
   - `publish()` menyalin hanya peserta aktif & tidak terhapus ke `meeting_participants`, mencatat `meeting.published` beserta `excluded_inactive_count` di `audit_logs`, dan mengubah status + `published_at`.
   - `publish()` gagal/ditolak jika Jenis Musy tidak memiliki peserta aktif.
   - Mengubah nama, grup, dapukan, atau menonaktifkan/menghapus peserta di tabel master **tidak mengubah** data di `meeting_participants` pertemuan yang sudah `published` (NFR-03, PRD 9.3).
   - `clone()` menyalin judul, lokasi, Jenis Musy, dan agenda secara berurutan, namun menghasilkan `draft` baru tanpa snapshot, presensi, atau notulensi, dan `uid` baru.
   - Penghapusan pertemuan berhasil saat `draft` dan ditolak oleh policy saat `published` atau `closed`.
   - Agenda dapat diubah saat `draft` dan `published`, serta terkunci saat `closed`.
-- [ ] **Kualitas Kode**:
+- [x] **Kualitas Kode**:
   - Jalankan `vendor/bin/pint --test` dan `php artisan test`.
 
 ---

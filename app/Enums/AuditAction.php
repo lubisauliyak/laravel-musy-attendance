@@ -8,6 +8,7 @@ enum AuditAction: string implements HasLabel
 {
     case MeetingPublished = 'meeting.published';
     case MeetingClosed = 'meeting.closed';
+    case MeetingParticipantAdded = 'meeting.participant_added';
     case AttendanceCreated = 'attendance.created';
     case AttendanceChanged = 'attendance.changed';
     case AttendanceUnchanged = 'attendance.unchanged';
@@ -24,6 +25,7 @@ enum AuditAction: string implements HasLabel
         return match ($this) {
             self::MeetingPublished => 'Pertemuan dipublikasikan',
             self::MeetingClosed => 'Pertemuan ditutup',
+            self::MeetingParticipantAdded => 'Peserta ditambahkan ke pertemuan',
             self::AttendanceCreated => 'Presensi dicatat',
             self::AttendanceChanged => 'Status presensi diubah',
             self::AttendanceUnchanged => 'Presensi dicatat ulang',

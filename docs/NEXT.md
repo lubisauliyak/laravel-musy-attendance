@@ -214,6 +214,8 @@ Hal yang sengaja ditunda atau ditolak, supaya tidak dibahas ulang tanpa alasan b
 | Peserta nonaktif tidak ikut snapshot. | Peserta tidak aktif tidak seharusnya diundang. Peringatan jumlahnya ditampilkan saat publish. | Tidak direncanakan. |
 | Skema 3 level dibangun penuh, UI hanya daerah. | Menghindari perombakan saat desa dan kelompok diaktifkan. | P3. |
 | Filament sebagai lapisan tipis, layar presensi di luar Filament. | Menghemat waktu CRUD, tetapi tetap bisa diganti. | P4 (peninjauan Filament). |
+| Tambah peserta terlewat pasca-`published` | `admin` (bukan `scanner`) boleh menambahkan peserta aktif dari master ke snapshot pertemuan `published` dengan log `meeting.participant_added`. | Jika ada kebutuhan pembatasan lebih lanjut di P3. |
+| Koreksi kehadiran pasca-`closed` | Semua `admin` dalam `GroupScope` pertemuan boleh mengoreksi status kehadiran setelah `closed` dengan alasan wajib (`attendance.corrected`). | Jika perlu pembatasan tingkat admin tertentu di P3. |
 
 ---
 

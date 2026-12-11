@@ -11,16 +11,16 @@ Acuan: [PRD.md](../PRD.md) (bagian 1.5, 2.2, 7, 9.1, 9.3, 9.5) dan [NEXT.md](../
 
 Sesuai [PRD.md 1.5 & 7](../PRD.md#L537): **Service worker pada P1 hanya melakukan cache aset statis** (CSS/JS/ikon), **bukan** mode offline IndexedDB atau cache response API presensi (ditunda ke P2).
 
-- [ ] **Siapkan Ikon & Web App Manifest (`public/manifest.webmanifest`)**:
+- [x] **Siapkan Ikon & Web App Manifest (`public/manifest.webmanifest`)**:
   - `name`: `"Musy"`
   - `short_name`: `"Musy"`
   - `start_url`: `"/scan"`
   - `display`: `"standalone"`
   - Siapkan ikon lokal (`192x192` dan `512x512` PNG) di `public/icons/`.
-- [ ] **Buat Service Worker (`public/sw.js`)**:
+- [x] **Buat Service Worker (`public/sw.js`)**:
   - Cache aset statis lokal (manifest, ikon, dan aset hasil build Vite) dengan strategi yang aman saat update versi build.
   - **Jangan** mencegat atau menyimpan cache untuk endpoint `/api/*`, `/login`, `/admin`, atau permintaan `POST`.
-- [ ] **Integrasikan ke Layout `/scan`**:
+- [x] **Integrasikan ke Layout `/scan`**:
   - Tambahkan tag `<link rel="manifest">`, meta theme/apple-touch-icon, dan registrasi `navigator.serviceWorker.register('/sw.js')`.
   - Pastikan seluruh aset termuat lokal tanpa CDN setelah `npm run build`.
 - [ ] **Verifikasi PWA**:

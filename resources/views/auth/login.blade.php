@@ -8,11 +8,11 @@
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 flex items-center justify-center p-4">
     <main class="w-full max-w-sm bg-white rounded-lg border border-slate-200 p-6 shadow-xs">
-        <h1 class="text-xl font-semibold text-slate-900">Masuk ke Musy</h1>
-        <p class="mt-1 text-sm text-slate-600">Presensi dan notulensi musyawarah</p>
+        <h1 class="text-[15px] font-semibold text-slate-900">Masuk ke Musy</h1>
+        <p class="mt-1 text-[13px] text-slate-600">Presensi dan notulensi musyawarah</p>
 
         @if ($errors->any())
-            <div class="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
+            <div class="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-[13px] text-red-700" role="alert">
                 {{ $errors->first() }}
             </div>
         @endif
@@ -21,7 +21,7 @@
             @csrf
 
             <div>
-                <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
+                <label for="email" class="block text-[13px] font-medium text-slate-700">Email</label>
                 <input
                     id="email"
                     name="email"
@@ -30,30 +30,30 @@
                     required
                     autofocus
                     autocomplete="email"
-                    class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-base focus:border-slate-900 focus:outline-none"
+                    class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-[15px] focus:border-slate-900 focus:outline-none"
                 >
             </div>
 
             <div>
-                <label for="password" class="block text-sm font-medium text-slate-700">Kata sandi</label>
+                <label for="password" class="block text-[13px] font-medium text-slate-700">Kata sandi</label>
                 <input
                     id="password"
                     name="password"
                     type="password"
                     required
                     autocomplete="current-password"
-                    class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-base focus:border-slate-900 focus:outline-none"
+                    class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2.5 text-[15px] focus:border-slate-900 focus:outline-none"
                 >
             </div>
 
-            <label class="flex items-center gap-2 text-sm text-slate-700">
+            <label class="flex items-center gap-2 text-[13px] text-slate-700">
                 <input type="checkbox" name="remember" class="h-4 w-4 rounded border-slate-300">
                 <span>Ingat saya</span>
             </label>
 
             <button
                 type="submit"
-                class="w-full min-h-11 rounded-md bg-slate-900 px-4 py-2.5 text-base font-medium text-white hover:bg-slate-800 focus:outline-none"
+                class="w-full min-h-11 rounded-md bg-slate-900 px-4 py-2.5 text-[15px] font-medium text-white hover:bg-slate-800 focus:outline-none"
             >
                 Masuk
             </button>

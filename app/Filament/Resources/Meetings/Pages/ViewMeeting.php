@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Filament\Resources\Meetings\Pages;
+
+use App\Enums\MeetingStatus;
+use App\Filament\Resources\Meetings\MeetingResource;
+use App\Models\Meeting;
+use App\Models\User;
+use App\Services\MeetingService;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\HtmlString;
+
+class ViewMeeting extends ViewRecord
+{
+    protected static string $resource = MeetingResource::class;
+
+    public function infolist(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                TextEntry::make('title')
+                    ->label('Judul Pertemuan'),
+                TextEntry::make('status')
+                    ->label('Status')
+                    ->badge(),
+                TextEntry::make('group.name')
+                    ->label('Grup Penyelenggara'),
+                TextEntry::make('location')
+                    ->label('Lokasi')
+                    ->placeholder('-'),
+                TextEntry::make('starts_at')
+                    ->label('Waktu Mulai')
+                    ->dateTime('d M Y H:i', 'Asia/Jakarta'),
+                TextEntry::make('ends_at')
+                    ->label('Waktu Selesai')
+                    ->dateTime('d M Y H:i', 'Asia/Jakarta')
+                    ->placeholder('-'),
+                TextEntry::make('meeting_participants_count')
+                    ->label('Jumlah Peserta Snapshot')
+                    ->state(fn (Meeting $record): int => $record->meetingParticipants()->count()),
+                RepeatableEntry::make('agendas')
+                    ->label('Agenda Pertemuan')
+                    ->schema([
+                        TextEntry::make('title')
+                            ->label('Judul'),
+                        TextEntry::make('description')
+                            ->label('Keterangan')
+                            ->placeholder('-'),
+                    ])
+                    ->columnSpanFull(),
+                TextEntry::make('minutes')
+                    ->label('Notulensi')
+                    ->placeholder('Belum ada notulensi.')
+                    ->formatStateUsing(static fn (?string $state): HtmlString => new HtmlString(nl2br(e((string) $state))))
+                    ->columnSpanFull(),
+            ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('publish')
+                ->label('Publikasikan')
+                ->icon(Heroicon::OutlinedCheckCircle)
+                ->color('success')
+                ->visible(fn (Meeting $record): bool => $record->status === MeetingStatus::Draft)
+                ->requiresConfirmation()
+                ->modalHeading('Publikasikan Pertemuan')
+                ->modalDescription(function (Meeting $record, MeetingService $service): string {
+                    $preview = $service->previewPublish($record);
+                    $text = "Peserta aktif yang akan masuk snapshot: {$preview['active_count']} orang.";
+
+                    if ($preview['excluded_inactive_count'] > 0) {
+                        $text .= " Peringatan: {$preview['excluded_inactive_count']} peserta nonaktif/terhapus akan dikecualikan.";
+                    }
+
+                    return $text;
+                })
+                ->modalSubmitActionLabel('Ya, publikasikan')
+                ->action(function (Meeting $record, MeetingService $service): void {
+                    /** @var User $actor */
+                    $actor = Auth::user();
+                    $result = $service->publish($record, $actor);
+
+                    Notification::make()
+                        ->success()
+                        ->title('Pertemuan dipublikasikan')
+                        ->body("Snapshot {$result['snapshot_count']} peserta berhasil dibuat.")
+                        ->send();
+                }),
+            Action::make('close')
+                ->label('Tutup pertemuan')
+                ->icon(Heroicon::OutlinedLockClosed)
+                ->color('danger')
+                ->visible(fn (Meeting $record): bool => $record->status === MeetingStatus::Published)
+                ->requiresConfirmation()
+                ->modalHeading('Tutup Pertemuan')
+                ->modalDescription(function (Meeting $record, MeetingService $service): string {
+                    $preview = $service->previewClose($record);
+
+                    return "Ringkasan saat ini: Hadir {$preview['present']}, Izin {$preview['excused']}, Belum tercatat (akan menjadi Tidak hadir) {$preview['unrecorded']}. Setelah ditutup, petugas presensi terkunci.";
+                })
+                ->modalSubmitActionLabel('Ya, tutup pertemuan')
+                ->action(function (Meeting $record, MeetingService $service): void {
+                    /** @var User $actor */
+                    $actor = Auth::user();
+                    $summary = $service->close($record, $actor);
+
+                    Notification::make()
+                        ->success()
+                        ->title('Pertemuan ditutup')
+                        ->body("Rekap akhir: Hadir {$summary['present']}, Izin {$summary['excused']}, Tidak hadir {$summary['absent']}.")
+                        ->send();
+                }),
+            Action::make('clone')
+                ->label('Duplikat')
+                ->icon(Heroicon::OutlinedDocumentDuplicate)
+                ->requiresConfirmation()
+                ->action(function (Meeting $record, MeetingService $service): mixed {
+                    /** @var User $actor */
+                    $actor = Auth::user();
+                    $cloned = $service->clone($record, $actor);
+
+                    return redirect(MeetingResource::getUrl('edit', ['record' => $cloned]));
+                }),
+            EditAction::make(),
+        ];
+    }
+}
