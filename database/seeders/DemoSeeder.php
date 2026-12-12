@@ -220,11 +220,12 @@ class DemoSeeder extends Seeder
                     'participant_id' => $participant->getKey(),
                 ],
                 [
-                    'name_snapshot' => $participant->name,
-                    'position_name_snapshot' => $participant->position?->name ?? 'Anggota',
-                    'group_name_snapshot' => $group->name,
-                    'level_snapshot' => $group->level,
-                    'member_code_snapshot' => $participant->member_code,
+                    'group_id' => $participant->group_id,
+                    'name' => $participant->name,
+                    'position_name' => $participant->position?->name ?? 'Anggota',
+                    'group_name' => $group->name,
+                    'level' => $group->level,
+                    'member_code' => $participant->member_code,
                 ]
             );
         }
