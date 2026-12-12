@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Positions\Tables;
 
 use App\Enums\GroupLevel;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
@@ -40,8 +41,10 @@ class PositionsTable
                     ->label('Status Aktif'),
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                ]),
             ]);
     }
 }

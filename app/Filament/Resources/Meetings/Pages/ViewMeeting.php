@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\MeetingService;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -81,6 +82,27 @@ class ViewMeeting extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('edit_minutes')
+                ->label('Isi / Ubah Notulensi')
+                ->icon(Heroicon::OutlinedDocumentText)
+                ->fillForm(fn (Meeting $record): array => [
+                    'minutes' => $record->minutes,
+                ])
+                ->form([
+                    Textarea::make('minutes')
+                        ->label('Notulensi (Teks Polos)')
+                        ->rows(8),
+                ])
+                ->action(function (Meeting $record, array $data): void {
+                    $record->update([
+                        'minutes' => $data['minutes'] ?? null,
+                    ]);
+
+                    Notification::make()
+                        ->title('Notulensi berhasil disimpan.')
+                        ->success()
+                        ->send();
+                }),
             Action::make('publish')
                 ->label('Publikasikan')
                 ->icon(Heroicon::OutlinedCheckCircle)

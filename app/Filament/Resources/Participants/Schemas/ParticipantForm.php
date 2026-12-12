@@ -106,6 +106,7 @@ class ParticipantForm
                             ->visibleOn('edit'),
                         Toggle::make('is_active')
                             ->label('Aktif')
+                            ->inline(false)
                             ->default(true),
                     ])
                     ->columns(2),

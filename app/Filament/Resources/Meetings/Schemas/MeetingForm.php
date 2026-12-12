@@ -109,6 +109,8 @@ class MeetingForm
                     ]),
                 Section::make('Notulensi')
                     ->columnSpanFull()
+                    ->collapsible()
+                    ->collapsed(fn (?Meeting $record): bool => $record === null || blank($record->minutes))
                     ->schema([
                         Textarea::make('minutes')
                             ->label('Notulensi (Teks Polos)')

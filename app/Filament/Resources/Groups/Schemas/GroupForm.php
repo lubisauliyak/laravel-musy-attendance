@@ -24,6 +24,7 @@ class GroupForm
                     ->maxLength(150),
                 Toggle::make('is_active')
                     ->label('Aktif')
+                    ->inline(false)
                     ->default(true),
             ]);
     }

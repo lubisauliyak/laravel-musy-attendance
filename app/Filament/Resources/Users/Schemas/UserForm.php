@@ -61,6 +61,7 @@ class UserForm
                     ->required(),
                 Toggle::make('is_active')
                     ->label('Aktif')
+                    ->inline(false)
                     ->default(true)
                     ->rules([
                         fn (?User $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {

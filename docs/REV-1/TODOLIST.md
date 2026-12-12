@@ -54,6 +54,9 @@ Dokumen ini menjadi acuan tunggal eksekusi perbaikan terintegrasi hasil uji coba
   - Khusus `UserResource`: modal `Edit` hanya mengubah profil, grup, peran, dan status aktif (tanpa password); sediakan aksi modal terpisah **"Ubah Password"** (wajib password lama bila mengubah akun sendiri; reset langsung bila admin mengubah akun lain).
   - Rapikan form & infolist penuh (`ParticipantForm`, `MeetingForm`, `ViewMeeting`) memakai `Section` yang ringkas (misal *Informasi Utama*, *Agenda*, *Notulensi*).
   - [x] Pastikan seluruh `Section` pada `ParticipantForm`, `MeetingForm`, `ViewMeeting`, `ViewGroup`, `ViewPosition`, dan `ViewUser` menggunakan `->columnSpanFull()` agar memenuhi lebar layar.
+  - [x] Bungkus `recordActions` tabel (`GroupsTable`, `PositionsTable`, `UsersTable`) ke dalam `ActionGroup`.
+  - [x] Tambahkan `->inline(false)` pada `Toggle::make('is_active')` di form modal agar sejajar rapi dengan input lain.
+  - [x] Pada `MeetingForm`, buat `Section::make('Notulensi')` `->collapsible()->collapsed(...)` saat `create`/kosong, dan tambahkan aksi modal popup **"Isi / Ubah Notulensi"** di `ViewMeeting`.
 - [x] **`GroupResource` & `GroupsTable`** ([GroupResource.php](../../app/Filament/Resources/Groups/GroupResource.php), [GroupsTable.php](../../app/Filament/Resources/Groups/Tables/GroupsTable.php)):
   - Batasi `GroupResource::getEloquentQuery()` ke `whereIn('id', $user->accessibleGroupIds())` (jika kosong -> `whereRaw('1 = 0')`), tanpa filter `where('level', GroupLevel::Daerah)` agar grup sendiri dan children (`desa` & `kelompok`) terlihat.
   - Tambahkan kolom `Tingkat` (`level` badge), `Induk` (`parent.name`), dan filter `Tingkat` (`SelectFilter::make('level')`).

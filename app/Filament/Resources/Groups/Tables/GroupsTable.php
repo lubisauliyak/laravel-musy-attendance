@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Groups\Tables;
 
 use App\Enums\GroupLevel;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
@@ -44,8 +45,10 @@ class GroupsTable
                     ->label('Status Aktif'),
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                ]),
             ]);
     }
 }
