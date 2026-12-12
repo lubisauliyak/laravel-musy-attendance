@@ -24,6 +24,7 @@ class MeetingForm
         return $schema
             ->components([
                 Section::make('Informasi Utama')
+                    ->columnSpanFull()
                     ->schema([
                         Select::make('group_id')
                             ->label('Grup Penyelenggara')
@@ -88,6 +89,7 @@ class MeetingForm
                     ])
                     ->columns(2),
                 Section::make('Agenda')
+                    ->columnSpanFull()
                     ->schema([
                         Repeater::make('agendas')
                             ->label('Agenda Pertemuan')
@@ -106,6 +108,7 @@ class MeetingForm
                             ->columnSpanFull(),
                     ]),
                 Section::make('Notulensi')
+                    ->columnSpanFull()
                     ->schema([
                         Textarea::make('minutes')
                             ->label('Notulensi (Teks Polos)')

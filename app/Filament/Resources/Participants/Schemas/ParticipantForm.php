@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Participants\Schemas;
 use App\Enums\GroupLevel;
 use App\Models\Group;
 use App\Models\Position;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -21,6 +22,7 @@ class ParticipantForm
         return $schema
             ->components([
                 Section::make('Informasi Utama')
+                    ->columnSpanFull()
                     ->schema([
                         Select::make('group_id')
                             ->label('Grup')
@@ -73,6 +75,9 @@ class ParticipantForm
 
                                 return (int) $position->getKey();
                             })
+                            ->createOptionAction(fn (Action $action): Action => $action->visible(
+                                fn (): bool => Auth::user()?->isAdmin() && Auth::user()?->group?->level === GroupLevel::Daerah
+                            ))
                             ->helperText(function (Get $get): ?string {
                                 $groupId = $get('group_id');
                                 $positionId = $get('position_id');

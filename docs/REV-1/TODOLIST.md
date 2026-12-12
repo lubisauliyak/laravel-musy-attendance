@@ -19,6 +19,7 @@ Dokumen ini menjadi acuan tunggal eksekusi perbaikan terintegrasi hasil uji coba
   - Tambahkan `group_id` ke `$fillable`, relasi `group(): BelongsTo`, dan pasang `#[ScopedBy([GroupScope::class])]`.
 - [x] **`PositionPolicy`** ([PositionPolicy.php](../../app/Policies/PositionPolicy.php)):
   - Batasi `view()` dan `update()` agar hanya mengizinkan `admin` yang `group_id` dapukannya termasuk dalam `$user->accessibleGroupIds()`.
+  - [x] Kunci `create()` dan `update()` dapukan hanya untuk `admin` level `daerah` (`$user->group?->level === GroupLevel::Daerah`).
 - [x] **`UserPolicy`** ([UserPolicy.php](../../app/Policies/UserPolicy.php)) — **Opsi A**:
   - `view()` / `update()` / `delete()`: izinkan jika target adalah diri sendiri (`$model->getKey() === $user->getKey()` untuk view/update; delete diri sendiri tetap dilarang), **atau** target adalah `scanner` di grup yang sama, **atau** target berada di grup children di bawah `$user->group_id`. Tolak akses ke sesama `admin` se-level.
 
@@ -52,12 +53,14 @@ Dokumen ini menjadi acuan tunggal eksekusi perbaikan terintegrasi hasil uji coba
   - Sediakan halaman `ViewGroup`, `ViewPosition`, dan `ViewUser` berbasis **Infolist** dengan `Section` penegas berbahasa Indonesia yang singkat dan konsisten (misal *Informasi Utama*, *Status & Lingkup*).
   - Khusus `UserResource`: modal `Edit` hanya mengubah profil, grup, peran, dan status aktif (tanpa password); sediakan aksi modal terpisah **"Ubah Password"** (wajib password lama bila mengubah akun sendiri; reset langsung bila admin mengubah akun lain).
   - Rapikan form & infolist penuh (`ParticipantForm`, `MeetingForm`, `ViewMeeting`) memakai `Section` yang ringkas (misal *Informasi Utama*, *Agenda*, *Notulensi*).
+  - [x] Pastikan seluruh `Section` pada `ParticipantForm`, `MeetingForm`, `ViewMeeting`, `ViewGroup`, `ViewPosition`, dan `ViewUser` menggunakan `->columnSpanFull()` agar memenuhi lebar layar.
 - [x] **`GroupResource` & `GroupsTable`** ([GroupResource.php](../../app/Filament/Resources/Groups/GroupResource.php), [GroupsTable.php](../../app/Filament/Resources/Groups/Tables/GroupsTable.php)):
   - Batasi `GroupResource::getEloquentQuery()` ke `whereIn('id', $user->accessibleGroupIds())` (jika kosong -> `whereRaw('1 = 0')`), tanpa filter `where('level', GroupLevel::Daerah)` agar grup sendiri dan children (`desa` & `kelompok`) terlihat.
   - Tambahkan kolom `Tingkat` (`level` badge), `Induk` (`parent.name`), dan filter `Tingkat` (`SelectFilter::make('level')`).
 - [x] **`PositionResource` & `PositionForm`** ([PositionResource.php](../../app/Filament/Resources/Positions/PositionResource.php), [PositionForm.php](../../app/Filament/Resources/Positions/Schemas/PositionForm.php)):
   - Tambahkan field `group_id` (Select grup aktif dalam `GroupScope`, default grup user yang login) dan kolom `Grup` di [PositionsTable.php](../../app/Filament/Resources/Positions/Tables/PositionsTable.php).
   - Pada tombol tambah cepat (`+`) dapukan di [ParticipantForm.php](../../app/Filament/Resources/Participants/Schemas/ParticipantForm.php), isi `group_id` otomatis dari `group_id` peserta (atau grup user yang login).
+  - [x] Sembunyikan tombol tambah cepat (`+`) dapukan pada `ParticipantForm` jika user bukan `admin` level `daerah`.
 - [x] **`UserResource`** ([UserResource.php](../../app/Filament/Resources/Users/UserResource.php)) — **Opsi A**:
   - Terapkan filter pada `getEloquentQuery()`: tampilkan hanya akun sendiri (`id = $user->getKey()`), akun `scanner` di grup yang sama, atau akun di grup children (`descendantIds` di luar `group_id` user). Sesama `admin` se-level tidak tampil.
 

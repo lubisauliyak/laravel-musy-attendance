@@ -28,6 +28,7 @@ class ViewMeeting extends ViewRecord
         return $schema
             ->components([
                 Section::make('Informasi Utama')
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('title')
                             ->label('Judul Pertemuan'),
@@ -52,6 +53,7 @@ class ViewMeeting extends ViewRecord
                     ])
                     ->columns(2),
                 Section::make('Agenda')
+                    ->columnSpanFull()
                     ->schema([
                         RepeatableEntry::make('agendas')
                             ->label('Agenda Pertemuan')
@@ -65,6 +67,7 @@ class ViewMeeting extends ViewRecord
                             ->columnSpanFull(),
                     ]),
                 Section::make('Notulensi')
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('minutes')
                             ->label('Notulensi')
