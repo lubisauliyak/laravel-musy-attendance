@@ -111,7 +111,7 @@ class DemoSeeder extends Seeder
                     'status' => AttendanceStatus::Present,
                     'source' => AttendanceSource::Qr,
                     'recorded_by' => $scanner->getKey(),
-                    'recorded_at' => now()->subMinutes(30),
+                    'scanned_at' => now()->subMinutes(30),
                     'client_uuid' => (string) Str::uuid(),
                 ]
             );
@@ -152,7 +152,7 @@ class DemoSeeder extends Seeder
                     'status' => AttendanceStatus::Present,
                     'source' => AttendanceSource::Qr,
                     'recorded_by' => $scanner->getKey(),
-                    'recorded_at' => now()->subDays(14)->setTime(9, 5),
+                    'scanned_at' => now()->subDays(14)->setTime(9, 5),
                     'client_uuid' => (string) Str::uuid(),
                 ]
             );
@@ -167,7 +167,7 @@ class DemoSeeder extends Seeder
                     'source' => AttendanceSource::Manual,
                     'represented_by' => 'Diwakili perwakilan desa',
                     'recorded_by' => $scanner->getKey(),
-                    'recorded_at' => now()->subDays(14)->setTime(9, 10),
+                    'scanned_at' => now()->subDays(14)->setTime(9, 10),
                     'client_uuid' => (string) Str::uuid(),
                 ]
             );
