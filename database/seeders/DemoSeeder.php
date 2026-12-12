@@ -131,7 +131,7 @@ class DemoSeeder extends Seeder
                 'status' => MeetingStatus::Closed,
                 'published_at' => now()->subDays(14)->setTime(8, 30),
                 'closed_at' => now()->subDays(14)->setTime(12, 15),
-                'minutes_text' => "1. Pembukaan dan pembacaan doa.\n2. Evaluasi program kerja bulan berjalan.\n3. Penetapan jadwal musyawarah berikutnya.",
+                'minutes' => "1. Pembukaan dan pembacaan doa.\n2. Evaluasi program kerja bulan berjalan.\n3. Penetapan jadwal musyawarah berikutnya.",
                 'created_by' => $admin?->getKey(),
             ]
         );
