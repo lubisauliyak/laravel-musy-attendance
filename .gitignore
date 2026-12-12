@@ -3,6 +3,7 @@
 .env
 .env.backup
 .env.production
+.env.public
 .phpactor.json
 .phpunit.result.cache
 /.codex
@@ -16,10 +17,8 @@
 /database/seeders/.data/
 /database/*.sqlite
 /database/*.sqlite-journal
-/storage/app/private/*
-!/storage/app/private/.gitignore
-/storage/app/public/*
-!/storage/app/public/.gitignore
+/storage/app/private/
+/storage/app/public/
 /storage/logs/*.log
 /.agents/
 /.claude/
