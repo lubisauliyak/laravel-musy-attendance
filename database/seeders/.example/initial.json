@@ -36,7 +36,11 @@
     { "name": "Wakil", "level": "daerah" },
     { "name": "Sekretaris", "level": "daerah" },
     { "name": "Bendahara", "level": "daerah" },
-    { "name": "Anggota", "level": "daerah" }
+    { "name": "Anggota", "level": "daerah" },
+    { "name": "Ketua", "level": "desa" },
+    { "name": "Sekretaris", "level": "desa" },
+    { "name": "Ketua", "level": "kelompok" },
+    { "name": "Anggota", "level": "kelompok" }
   ],
   "participants": [
     {
@@ -77,6 +81,78 @@
       "group_level": "daerah",
       "position": "Anggota",
       "position_level": "daerah",
+      "is_active": true
+    },
+    {
+      "name": "Fajar Utara",
+      "group": "DESA UTARA",
+      "group_level": "desa",
+      "position": "Ketua",
+      "position_level": "desa",
+      "is_active": true
+    },
+    {
+      "name": "Gita Tengah",
+      "group": "DESA TENGAH",
+      "group_level": "desa",
+      "position": "Ketua",
+      "position_level": "desa",
+      "is_active": true
+    },
+    {
+      "name": "Hadi Selatan",
+      "group": "DESA SELATAN",
+      "group_level": "desa",
+      "position": "Sekretaris",
+      "position_level": "desa",
+      "is_active": true
+    },
+    {
+      "name": "Indra K1",
+      "group": "KELOMPOK 1",
+      "group_level": "kelompok",
+      "position": "Ketua",
+      "position_level": "kelompok",
+      "is_active": true
+    },
+    {
+      "name": "Joko K2",
+      "group": "KELOMPOK 2",
+      "group_level": "kelompok",
+      "position": "Anggota",
+      "position_level": "kelompok",
+      "is_active": true
+    },
+    {
+      "name": "Kurnia K3",
+      "group": "KELOMPOK 3",
+      "group_level": "kelompok",
+      "position": "Ketua",
+      "position_level": "kelompok",
+      "is_active": true
+    },
+    {
+      "name": "Lestari K4",
+      "group": "KELOMPOK 4",
+      "group_level": "kelompok",
+      "position": "Anggota",
+      "position_level": "kelompok",
+      "is_active": true
+    },
+    {
+      "name": "Maman K5",
+      "group": "KELOMPOK 5",
+      "group_level": "kelompok",
+      "position": "Ketua",
+      "position_level": "kelompok",
+      "is_active": true
+    },
+    {
+      "name": "Nina K6",
+      "group": "KELOMPOK 6",
+      "group_level": "kelompok",
+      "position": "Anggota",
+      "position_level": "kelompok",
       "is_active": true
     }
   ],

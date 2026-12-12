@@ -57,6 +57,8 @@ Dokumen ini menjadi acuan tunggal eksekusi perbaikan terintegrasi hasil uji coba
   - [x] Bungkus `recordActions` tabel (`GroupsTable`, `PositionsTable`, `UsersTable`) ke dalam `ActionGroup`.
   - [x] Tambahkan `->inline(false)` pada `Toggle::make('is_active')` di form modal agar sejajar rapi dengan input lain.
   - [x] Pada `MeetingForm`, buat `Section::make('Notulensi')` `->collapsible()->collapsed(...)` saat `create`/kosong, dan tambahkan aksi modal popup **"Isi / Ubah Notulensi"** di `ViewMeeting`.
+- [x] **Halaman Login Demo** ([Login.php](../../app/Filament/Pages/Auth/Login.php), [AdminPanelProvider.php](../../app/Providers/Filament/AdminPanelProvider.php)):
+  - Tambahkan tombol **"Isi Akun Demo (Admin)"** & **"Isi Akun Demo (Scanner)"** yang hanya tampil saat `DEMO_MODE=true` (`config('app.demo_mode')`).
 - [x] **`GroupResource` & `GroupsTable`** ([GroupResource.php](../../app/Filament/Resources/Groups/GroupResource.php), [GroupsTable.php](../../app/Filament/Resources/Groups/Tables/GroupsTable.php)):
   - Batasi `GroupResource::getEloquentQuery()` ke `whereIn('id', $user->accessibleGroupIds())` (jika kosong -> `whereRaw('1 = 0')`), tanpa filter `where('level', GroupLevel::Daerah)` agar grup sendiri dan children (`desa` & `kelompok`) terlihat.
   - Tambahkan kolom `Tingkat` (`level` badge), `Induk` (`parent.name`), dan filter `Tingkat` (`SelectFilter::make('level')`).

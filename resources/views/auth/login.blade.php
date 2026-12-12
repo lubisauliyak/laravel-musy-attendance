@@ -58,6 +58,28 @@
                 Masuk
             </button>
         </form>
+
+        @if (config('app.demo_mode'))
+            <div class="mt-4 border-t border-slate-200 pt-4 space-y-2">
+                <p class="text-[12px] font-medium text-slate-500 text-center">Mode Demo</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button
+                        type="button"
+                        onclick="document.getElementById('email').value='admin@daerah-contoh.test';document.getElementById('password').value='GantiPasswordIni!';"
+                        class="min-h-10 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                        Akun Admin
+                    </button>
+                    <button
+                        type="button"
+                        onclick="document.getElementById('email').value='scanner@daerah-contoh.test';document.getElementById('password').value='GantiPasswordIni!';"
+                        class="min-h-10 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                        Akun Scanner
+                    </button>
+                </div>
+            </div>
+        @endif
     </main>
 </body>
 </html>

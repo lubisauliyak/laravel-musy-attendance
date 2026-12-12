@@ -22,11 +22,11 @@ class InitialDataSeederTest extends TestCase
         $seeder->run(database_path('seeders/.example/initial.json'));
 
         $this->assertSame(10, Group::query()->count());
-        $this->assertSame(5, Position::query()->count());
-        $this->assertSame(5, Participant::query()->count());
+        $this->assertSame(9, Position::query()->count());
+        $this->assertSame(14, Participant::query()->count());
 
         $codes = Participant::query()->pluck('member_code')->all();
-        $this->assertCount(5, array_unique($codes));
+        $this->assertCount(14, array_unique($codes));
     }
 
     public function test_initial_data_seeder_handles_500_participants(): void

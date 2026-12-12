@@ -36,8 +36,10 @@ Musy membantu pencatatan kehadiran musyawarah secara cepat (scan QR atau pencari
    php artisan key:generate
    php artisan migrate
    php artisan db:seed
+   # Atau untuk data demo lengkap (pertemuan, presensi, notulensi):
+   php artisan db:seed --class=DemoSeeder
    ```
-   *(Catatan: seeder data awal `.json` berada di `database/seeders/.data/` yang terabaikan oleh `.gitignore`; lihat `database/seeders/initial.example.json` untuk contoh formatnya.)*
+   *(Catatan: contoh template JSON berada di `database/seeders/.example/initial.json`. Untuk menampilkan tombol isi akun demo di halaman login `/login` dan `/admin/login`, set `DEMO_MODE=true` di `.env`.)*
 
 ## Pengujian & Kualitas Kode
 
@@ -52,3 +54,4 @@ vendor/bin/pint --test
 - [ERD](docs/ERD.md) — Skema database, enum, index, dan aturan integritas
 - [NEXT](docs/NEXT.md) — Backlog Phase 2–4, log keputusan, dan daftar pantau
 - [Todolist Phase 1](docs/TODOLIST-1/TODOLIST-1-1.md) — Checklist implementasi Phase 1 (`1-1` s.d. `1-8`)
+- [REV-1](docs/REV-1/TODOLIST.md) — Rencana perbaikan terintegrasi pasca-deploy Phase 1
