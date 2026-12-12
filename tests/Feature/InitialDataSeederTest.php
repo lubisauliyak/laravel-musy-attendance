@@ -18,14 +18,14 @@ class InitialDataSeederTest extends TestCase
     public function test_initial_data_seeder_loads_example_json(): void
     {
         $seeder = new InitialDataSeeder;
-        $seeder->run(database_path('seeders/initial.example.json'));
+        $seeder->run(database_path('seeders/.example/initial.json'));
 
-        $this->assertSame(3, Group::query()->count());
-        $this->assertSame(2, Position::query()->count());
-        $this->assertSame(2, Participant::query()->count());
+        $this->assertSame(10, Group::query()->count());
+        $this->assertSame(5, Position::query()->count());
+        $this->assertSame(5, Participant::query()->count());
 
         $codes = Participant::query()->pluck('member_code')->all();
-        $this->assertCount(2, array_unique($codes));
+        $this->assertCount(5, array_unique($codes));
     }
 
     public function test_initial_data_seeder_handles_500_participants(): void

@@ -1,0 +1,83 @@
+{
+  "groups": [
+    {
+      "name": "DAERAH CONTOH",
+      "level": "daerah",
+      "children": [
+        {
+          "name": "DESA UTARA",
+          "level": "desa",
+          "children": [
+            { "name": "KELOMPOK 1", "level": "kelompok" },
+            { "name": "KELOMPOK 2", "level": "kelompok" }
+          ]
+        },
+        {
+          "name": "DESA TENGAH",
+          "level": "desa",
+          "children": [
+            { "name": "KELOMPOK 3", "level": "kelompok" },
+            { "name": "KELOMPOK 4", "level": "kelompok" }
+          ]
+        },
+        {
+          "name": "DESA SELATAN",
+          "level": "desa",
+          "children": [
+            { "name": "KELOMPOK 5", "level": "kelompok" },
+            { "name": "KELOMPOK 6", "level": "kelompok" }
+          ]
+        }
+      ]
+    }
+  ],
+  "positions": [
+    { "name": "Ketua", "level": "daerah" },
+    { "name": "Wakil", "level": "daerah" },
+    { "name": "Sekretaris", "level": "daerah" },
+    { "name": "Bendahara", "level": "daerah" },
+    { "name": "Anggota", "level": "daerah" }
+  ],
+  "participants": [
+    {
+      "name": "Ahmad Contoh",
+      "group": "DAERAH CONTOH",
+      "group_level": "daerah",
+      "position": "Ketua",
+      "position_level": "daerah",
+      "is_active": true
+    },
+    {
+      "name": "Budi Contoh",
+      "group": "DAERAH CONTOH",
+      "group_level": "daerah",
+      "position": "Wakil",
+      "position_level": "daerah",
+      "is_active": true
+    },
+    {
+      "name": "Citra Contoh",
+      "group": "DAERAH CONTOH",
+      "group_level": "daerah",
+      "position": "Sekretaris",
+      "position_level": "daerah",
+      "is_active": true
+    },
+    {
+      "name": "Dedi Contoh",
+      "group": "DAERAH CONTOH",
+      "group_level": "daerah",
+      "position": "Bendahara",
+      "position_level": "daerah",
+      "is_active": true
+    },
+    {
+      "name": "Eko Contoh",
+      "group": "DAERAH CONTOH",
+      "group_level": "daerah",
+      "position": "Anggota",
+      "position_level": "daerah",
+      "is_active": true
+    }
+  ]
+}

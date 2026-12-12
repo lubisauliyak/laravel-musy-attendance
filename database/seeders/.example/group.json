@@ -1,0 +1,32 @@
+[
+  {
+    "name": "DAERAH CONTOH",
+    "level": "daerah",
+    "children": [
+      {
+        "name": "DESA UTARA",
+        "level": "desa",
+        "children": [
+          { "name": "KELOMPOK 1", "level": "kelompok" },
+          { "name": "KELOMPOK 2", "level": "kelompok" }
+        ]
+      },
+      {
+        "name": "DESA TENGAH",
+        "level": "desa",
+        "children": [
+          { "name": "KELOMPOK 3", "level": "kelompok" },
+          { "name": "KELOMPOK 4", "level": "kelompok" }
+        ]
+      },
+      {
+        "name": "DESA SELATAN",
+        "level": "desa",
+        "children": [
+          { "name": "KELOMPOK 5", "level": "kelompok" },
+          { "name": "KELOMPOK 6", "level": "kelompok" }
+        ]
+      }
+    ]
+  }
+]

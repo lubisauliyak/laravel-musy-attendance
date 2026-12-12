@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Admin Daerah",
+    "email": "admin@example.com",
+    "password": "password",
+    "role": "admin",
+    "group": "DAERAH CONTOH",
+    "group_level": "daerah",
+    "is_active": true
+  },
+  {
+    "name": "Petugas Presensi 1",
+    "email": "scanner1@example.com",
+    "password": "password",
+    "role": "scanner",
+    "group": "DAERAH CONTOH",
+    "group_level": "daerah",
+    "is_active": true
+  },
+  {
+    "name": "Petugas Presensi 2",
+    "email": "scanner2@example.com",
+    "password": "password",
+    "role": "scanner",
+    "group": "DAERAH CONTOH",
+    "group_level": "daerah",
+    "is_active": true
+  }
+]
