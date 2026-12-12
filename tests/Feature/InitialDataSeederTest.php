@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Group;
 use App\Models\Participant;
 use App\Models\Position;
+use Database\Seeders\DemoSeeder;
 use Database\Seeders\InitialDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -84,5 +85,14 @@ class InitialDataSeederTest extends TestCase
             $this->assertSame(0, Group::query()->count());
             $this->assertSame(0, Participant::query()->count());
         }
+    }
+
+    public function test_demo_seeder_runs_successfully(): void
+    {
+        $this->seed(DemoSeeder::class);
+
+        $this->assertDatabaseHas('meetings', ['title' => 'Musyawarah Daerah (Draft)']);
+        $this->assertDatabaseHas('meetings', ['title' => 'Musyawarah Daerah (Berlangsung)']);
+        $this->assertDatabaseHas('meetings', ['title' => 'Musyawarah Daerah (Selesai)']);
     }
 }
