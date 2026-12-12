@@ -13,10 +13,23 @@ class UserPolicy
 
     public function view(User $user, User $model): bool
     {
-        return $user->is_active
-            && $user->isAdmin()
-            && $model->group_id !== null
-            && in_array((int) $model->group_id, $user->accessibleGroupIds(), true);
+        if (! $user->is_active || ! $user->isAdmin()) {
+            return false;
+        }
+
+        if ((int) $model->getKey() === (int) $user->getKey()) {
+            return true;
+        }
+
+        if ($model->group_id === null) {
+            return false;
+        }
+
+        if ((int) $model->group_id === (int) $user->group_id) {
+            return $model->isScanner();
+        }
+
+        return in_array((int) $model->group_id, $user->accessibleGroupIds(), true);
     }
 
     public function create(User $user): bool

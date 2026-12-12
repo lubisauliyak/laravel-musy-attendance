@@ -32,6 +32,7 @@ class UserForm
                     ->label('Kata Sandi')
                     ->password()
                     ->revealable()
+                    ->visibleOn('create')
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->dehydrated(fn (?string $state): bool => filled($state)),
                 Select::make('group_id')

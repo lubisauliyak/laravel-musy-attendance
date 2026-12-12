@@ -2,17 +2,15 @@
 
 namespace App\Filament\Resources\Groups;
 
-use App\Enums\GroupLevel;
-use App\Filament\Resources\Groups\Pages\CreateGroup;
-use App\Filament\Resources\Groups\Pages\EditGroup;
 use App\Filament\Resources\Groups\Pages\ListGroups;
+use App\Filament\Resources\Groups\Pages\ViewGroup;
 use App\Filament\Resources\Groups\Schemas\GroupForm;
 use App\Filament\Resources\Groups\Tables\GroupsTable;
 use App\Models\Group;
+use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
@@ -21,7 +19,7 @@ class GroupResource extends Resource
 {
     protected static ?string $model = Group::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
+    protected static string|BackedEnum|null $navigationIcon = null;
 
     protected static string|UnitEnum|null $navigationGroup = 'Data Master';
 
@@ -35,7 +33,19 @@ class GroupResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('level', GroupLevel::Daerah);
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            return parent::getEloquentQuery()->whereRaw('1 = 0');
+        }
+
+        $groupIds = $user->accessibleGroupIds();
+
+        if ($groupIds === []) {
+            return parent::getEloquentQuery()->whereRaw('1 = 0');
+        }
+
+        return parent::getEloquentQuery()->whereIn('id', $groupIds);
     }
 
     public static function form(Schema $schema): Schema
@@ -57,8 +67,7 @@ class GroupResource extends Resource
     {
         return [
             'index' => ListGroups::route('/'),
-            'create' => CreateGroup::route('/create'),
-            'edit' => EditGroup::route('/{record}/edit'),
+            'view' => ViewGroup::route('/{record}'),
         ];
     }
 }

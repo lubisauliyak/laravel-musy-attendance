@@ -79,5 +79,41 @@
       "position_level": "daerah",
       "is_active": true
     }
+  ],
+  "users": [
+    {
+      "name": "Admin Daerah Contoh",
+      "email": "admin@daerah-contoh.test",
+      "password": "GantiPasswordIni!",
+      "role": "admin",
+      "group": "DAERAH CONTOH",
+      "group_level": "daerah",
+      "is_active": true
+    },
+    {
+      "name": "Scanner Daerah Contoh",
+      "email": "scanner@daerah-contoh.test",
+      "password": "GantiPasswordIni!",
+      "role": "scanner",
+      "group": "DAERAH CONTOH",
+      "group_level": "daerah",
+      "is_active": true
+    }
+  ],
+  "meeting_types": [
+    {
+      "name": "Musy Pengurus Daerah",
+      "default_title": "Musyawarah Pengurus Daerah",
+      "group": "DAERAH CONTOH",
+      "group_level": "daerah",
+      "is_active": true,
+      "participants": [
+        "Ahmad Contoh",
+        "Budi Contoh",
+        "Citra Contoh",
+        "Dedi Contoh",
+        "Eko Contoh"
+      ]
+    }
   ]
 }

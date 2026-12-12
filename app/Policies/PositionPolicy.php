@@ -14,7 +14,9 @@ class PositionPolicy
 
     public function view(User $user, Position $position): bool
     {
-        return $user->is_active && $user->isAdmin();
+        return $user->is_active
+            && $user->isAdmin()
+            && in_array((int) $position->group_id, $user->accessibleGroupIds(), true);
     }
 
     public function create(User $user): bool
@@ -24,7 +26,7 @@ class PositionPolicy
 
     public function update(User $user, Position $position): bool
     {
-        return $user->is_active && $user->isAdmin();
+        return $this->view($user, $position);
     }
 
     public function delete(User $user, Position $position): bool

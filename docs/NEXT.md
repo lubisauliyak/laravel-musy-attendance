@@ -43,6 +43,7 @@ Urutan pengerjaan yang disarankan (item bawah boleh mulai setelah item atas stab
 
 | Urut | Item | Ketergantungan | Perubahan skema |
 |---|---|---|---|
+| 2.0 | **Role `superadmin`** (lintas daerah & manajemen global) | P1 stabil | Penambahan nilai enum `UserRole::Superadmin` |
 | 2.1 | **Mode offline** (IndexedDB, antrean, sinkron) | P1 stabil | Tidak ada tabel baru. Lihat catatan 2.1.1. |
 | 2.2 | **Resolusi konflik multi-scanner** | 2.1 | Pakai `audit_logs` (action baru). |
 | 2.3 | **QR Auth Link scanner** | 2.1 | `scanner_sessions` |

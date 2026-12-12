@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\GroupLevel;
+use App\Models\Group;
 use App\Models\Position;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,6 +20,7 @@ class PositionFactory extends Factory
     public function definition(): array
     {
         return [
+            'group_id' => Group::factory(),
             'name' => fake()->jobTitle(),
             'level' => GroupLevel::Daerah,
             'is_active' => true,

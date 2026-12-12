@@ -13,11 +13,13 @@ return new class extends Migration
     {
         Schema::create('positions', function (Blueprint $table): void {
             $table->id();
+            $table->foreignId('group_id')->after('id')->constrained('groups')->restrictOnDelete();
             $table->string('name', 100);
             $table->string('level', 30);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
+            $table->index('group_id');
             $table->index('level');
         });
     }

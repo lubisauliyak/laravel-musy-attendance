@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Positions\Tables;
 
 use App\Enums\GroupLevel;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -16,6 +17,10 @@ class PositionsTable
     {
         return $table
             ->columns([
+                TextColumn::make('group.name')
+                    ->label('Grup')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('name')
                     ->label('Nama Dapukan')
                     ->searchable()
@@ -35,6 +40,7 @@ class PositionsTable
                     ->label('Status Aktif'),
             ])
             ->recordActions([
+                ViewAction::make(),
                 EditAction::make(),
             ]);
     }

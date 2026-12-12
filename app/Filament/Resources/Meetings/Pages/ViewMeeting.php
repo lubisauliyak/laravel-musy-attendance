@@ -13,6 +13,7 @@ use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
@@ -26,41 +27,51 @@ class ViewMeeting extends ViewRecord
     {
         return $schema
             ->components([
-                TextEntry::make('title')
-                    ->label('Judul Pertemuan'),
-                TextEntry::make('status')
-                    ->label('Status')
-                    ->badge(),
-                TextEntry::make('group.name')
-                    ->label('Grup Penyelenggara'),
-                TextEntry::make('location')
-                    ->label('Lokasi')
-                    ->placeholder('-'),
-                TextEntry::make('starts_at')
-                    ->label('Waktu Mulai')
-                    ->dateTime('d M Y H:i', 'Asia/Jakarta'),
-                TextEntry::make('ends_at')
-                    ->label('Waktu Selesai')
-                    ->dateTime('d M Y H:i', 'Asia/Jakarta')
-                    ->placeholder('-'),
-                TextEntry::make('meeting_participants_count')
-                    ->label('Jumlah Peserta Snapshot')
-                    ->state(fn (Meeting $record): int => $record->meetingParticipants()->count()),
-                RepeatableEntry::make('agendas')
-                    ->label('Agenda Pertemuan')
+                Section::make('Informasi Utama')
                     ->schema([
                         TextEntry::make('title')
-                            ->label('Judul'),
-                        TextEntry::make('description')
-                            ->label('Keterangan')
+                            ->label('Judul Pertemuan'),
+                        TextEntry::make('status')
+                            ->label('Status')
+                            ->badge(),
+                        TextEntry::make('group.name')
+                            ->label('Grup Penyelenggara'),
+                        TextEntry::make('location')
+                            ->label('Lokasi')
                             ->placeholder('-'),
+                        TextEntry::make('starts_at')
+                            ->label('Waktu Mulai')
+                            ->dateTime('d M Y H:i', 'Asia/Jakarta'),
+                        TextEntry::make('ends_at')
+                            ->label('Waktu Selesai')
+                            ->dateTime('d M Y H:i', 'Asia/Jakarta')
+                            ->placeholder('-'),
+                        TextEntry::make('meeting_participants_count')
+                            ->label('Jumlah Peserta Snapshot')
+                            ->state(fn (Meeting $record): int => $record->meetingParticipants()->count()),
                     ])
-                    ->columnSpanFull(),
-                TextEntry::make('minutes')
-                    ->label('Notulensi')
-                    ->placeholder('Belum ada notulensi.')
-                    ->formatStateUsing(static fn (?string $state): HtmlString => new HtmlString(nl2br(e((string) $state))))
-                    ->columnSpanFull(),
+                    ->columns(2),
+                Section::make('Agenda')
+                    ->schema([
+                        RepeatableEntry::make('agendas')
+                            ->label('Agenda Pertemuan')
+                            ->schema([
+                                TextEntry::make('title')
+                                    ->label('Judul'),
+                                TextEntry::make('description')
+                                    ->label('Keterangan')
+                                    ->placeholder('-'),
+                            ])
+                            ->columnSpanFull(),
+                    ]),
+                Section::make('Notulensi')
+                    ->schema([
+                        TextEntry::make('minutes')
+                            ->label('Notulensi')
+                            ->placeholder('Belum ada notulensi.')
+                            ->formatStateUsing(static fn (?string $state): HtmlString => new HtmlString(nl2br(e((string) $state))))
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
