@@ -12,19 +12,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
 
+// CARA MENJALANKAN INITIAL SAJA:
+// php artisan db:seed --class=InitialDataSeeder
+
 class InitialDataSeeder extends Seeder
 {
     public function run(?string $path = null): void
     {
-        $filePath = $path ?? database_path('seeders/.data/initial.json');
+        $filePath = $path ?? database_path('seeders/.example/initial.json');
 
-        if (! File::exists($filePath)) {
+        if (!File::exists($filePath)) {
             throw new RuntimeException("File seeder tidak ditemukan: {$filePath}");
         }
 
         $payload = json_decode(File::get($filePath), true, 512, JSON_THROW_ON_ERROR);
 
-        if (! is_array($payload)) {
+        if (!is_array($payload)) {
             throw new RuntimeException('Format JSON seeder tidak valid.');
         }
 
@@ -33,7 +36,7 @@ class InitialDataSeeder extends Seeder
             $positions = $payload['positions'] ?? [];
             $participants = $payload['participants'] ?? [];
 
-            if (! is_array($groups) || ! is_array($positions) || ! is_array($participants)) {
+            if (!is_array($groups) || !is_array($positions) || !is_array($participants)) {
                 throw new RuntimeException('Struktur groups/positions/participants pada JSON harus berupa array.');
             }
 
@@ -60,7 +63,7 @@ class InitialDataSeeder extends Seeder
                 ]
             );
 
-            if (! empty($node['children']) && is_array($node['children'])) {
+            if (!empty($node['children']) && is_array($node['children'])) {
                 $this->seedGroups($node['children'], (int) $group->getKey());
             }
         }
@@ -116,7 +119,7 @@ class InitialDataSeeder extends Seeder
                 throw new RuntimeException("Dapukan '{$positionName}' ({$positionLevel->value}) tidak ditemukan pada baris peserta #{$index}.");
             }
 
-            $dedupKey = mb_strtolower($name).'|'.$group->getKey().'|'.$position->getKey();
+            $dedupKey = mb_strtolower($name) . '|' . $group->getKey() . '|' . $position->getKey();
 
             if (isset($seen[$dedupKey])) {
                 throw new RuntimeException("Duplikat peserta '{$name}' pada grup '{$groupName}' dan dapukan '{$positionName}'.");
