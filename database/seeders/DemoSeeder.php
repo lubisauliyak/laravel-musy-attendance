@@ -108,7 +108,7 @@ class DemoSeeder extends Seeder
                     'meeting_participant_id' => $first->getKey(),
                 ],
                 [
-                    'status' => AttendanceStatus::Hadir,
+                    'status' => AttendanceStatus::Present,
                     'source' => AttendanceSource::Qr,
                     'recorded_by' => $scanner->getKey(),
                     'recorded_at' => now()->subMinutes(30),
@@ -149,7 +149,7 @@ class DemoSeeder extends Seeder
                     'meeting_participant_id' => $hadir->getKey(),
                 ],
                 [
-                    'status' => AttendanceStatus::Hadir,
+                    'status' => AttendanceStatus::Present,
                     'source' => AttendanceSource::Qr,
                     'recorded_by' => $scanner->getKey(),
                     'recorded_at' => now()->subDays(14)->setTime(9, 5),
@@ -163,7 +163,7 @@ class DemoSeeder extends Seeder
                     'meeting_participant_id' => $izin->getKey(),
                 ],
                 [
-                    'status' => AttendanceStatus::Izin,
+                    'status' => AttendanceStatus::Excused,
                     'source' => AttendanceSource::Manual,
                     'represented_by' => 'Diwakili perwakilan desa',
                     'recorded_by' => $scanner->getKey(),
