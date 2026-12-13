@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Positions;
 
 use App\Filament\Resources\Positions\Pages\ListPositions;
 use App\Filament\Resources\Positions\Pages\ViewPosition;
+use App\Filament\Resources\Positions\RelationManagers\ParticipantsRelationManager;
 use App\Filament\Resources\Positions\Schemas\PositionForm;
 use App\Filament\Resources\Positions\Tables\PositionsTable;
 use App\Models\Position;
@@ -41,7 +42,9 @@ class PositionResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            'participants' => ParticipantsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

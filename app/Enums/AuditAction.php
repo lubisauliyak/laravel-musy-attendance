@@ -2,9 +2,10 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
-enum AuditAction: string implements HasLabel
+enum AuditAction: string implements HasColor, HasLabel
 {
     case MeetingPublished = 'meeting.published';
     case MeetingClosed = 'meeting.closed';
@@ -14,6 +15,17 @@ enum AuditAction: string implements HasLabel
     case AttendanceUnchanged = 'attendance.unchanged';
     case AttendanceRejected = 'attendance.rejected';
     case AttendanceCorrected = 'attendance.corrected';
+
+    public function getColor(): string|array|null
+    {
+        return match ($this) {
+            self::MeetingPublished, self::AttendanceCreated => 'success',
+            self::MeetingParticipantAdded => 'info',
+            self::AttendanceChanged, self::AttendanceCorrected, self::MeetingClosed => 'warning',
+            self::AttendanceRejected => 'danger',
+            self::AttendanceUnchanged => 'gray',
+        };
+    }
 
     public function getLabel(): string
     {

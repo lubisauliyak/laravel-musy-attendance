@@ -7,6 +7,7 @@ use App\Filament\Resources\MeetingTypes\Pages\EditMeetingType;
 use App\Filament\Resources\MeetingTypes\Pages\ListMeetingTypes;
 use App\Filament\Resources\MeetingTypes\Pages\ManageMeetingTypeParticipants;
 use App\Filament\Resources\MeetingTypes\Pages\ViewMeetingType;
+use App\Filament\Resources\MeetingTypes\RelationManagers\MeetingsRelationManager;
 use App\Filament\Resources\MeetingTypes\RelationManagers\ParticipantsRelationManager;
 use App\Filament\Resources\MeetingTypes\Schemas\MeetingTypeForm;
 use App\Filament\Resources\MeetingTypes\Tables\MeetingTypesTable;
@@ -47,6 +48,7 @@ class MeetingTypeResource extends Resource
     {
         return [
             'participants' => ParticipantsRelationManager::class,
+            'meetings' => MeetingsRelationManager::class,
         ];
     }
 

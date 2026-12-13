@@ -53,9 +53,10 @@ class ViewParticipant extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
             Action::make('download_qr')
-                ->label('Unduh QR')
+                ->label('Unduh QR Code')
+                ->tooltip('Unduh QR Code')
+                ->iconButton()
                 ->icon(Heroicon::OutlinedQrCode)
                 ->color('gray')
                 ->action(function (Participant $record, QrCardService $qrCardService): StreamedResponse {
@@ -71,6 +72,7 @@ class ViewParticipant extends ViewRecord
                         ['Content-Type' => 'image/png']
                     );
                 }),
+            EditAction::make(),
         ];
     }
 }

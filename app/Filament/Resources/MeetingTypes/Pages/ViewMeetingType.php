@@ -48,6 +48,7 @@ class ViewMeetingType extends ViewRecord
     {
         return [
             'participants' => 'Peserta Musyawarah',
+            'meetings' => 'Musyawarah',
         ];
     }
 

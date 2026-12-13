@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\Groups\Pages;
 
-use App\Enums\GroupLevel;
 use App\Filament\Concerns\HasResourceBreadcrumbs;
 use App\Filament\Resources\Groups\GroupResource;
+use App\Models\Group;
 use Filament\Actions\EditAction;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -18,10 +18,31 @@ class ViewGroup extends ViewRecord
 
     protected static string $resource = GroupResource::class;
 
+    public function hasCombinedRelationManagerTabsWithContent(): bool
+    {
+        return true;
+    }
+
+    public function getContentTabLabel(): ?string
+    {
+        return 'Informasi Umum';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function getRelationBreadcrumbLabels(): array
+    {
+        return [
+            'participants' => 'Peserta',
+        ];
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            EditAction::make()
+                ->visible(fn (): bool => blank($this->activeRelationManager)),
         ];
     }
 
@@ -35,11 +56,13 @@ class ViewGroup extends ViewRecord
                             ->label('Nama Grup'),
                         TextEntry::make('level')
                             ->label('Tingkat')
-                            ->badge()
-                            ->formatStateUsing(fn (GroupLevel $state): string => ucfirst($state->value)),
+                            ->badge(),
                         TextEntry::make('parent.name')
                             ->label('Induk')
                             ->placeholder('-'),
+                        TextEntry::make('participants_count')
+                            ->label('Jumlah Peserta')
+                            ->state(fn (Group $record): int => $record->participants()->count()),
                     ])
                     ->columns(2),
                 Section::make('Status & Lingkup')

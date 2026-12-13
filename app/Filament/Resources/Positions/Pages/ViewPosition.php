@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\Positions\Pages;
 
-use App\Enums\GroupLevel;
 use App\Filament\Concerns\HasResourceBreadcrumbs;
 use App\Filament\Resources\Positions\PositionResource;
+use App\Models\Position;
 use Filament\Actions\EditAction;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -18,10 +18,31 @@ class ViewPosition extends ViewRecord
 
     protected static string $resource = PositionResource::class;
 
+    public function hasCombinedRelationManagerTabsWithContent(): bool
+    {
+        return true;
+    }
+
+    public function getContentTabLabel(): ?string
+    {
+        return 'Informasi Umum';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function getRelationBreadcrumbLabels(): array
+    {
+        return [
+            'participants' => 'Peserta',
+        ];
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            EditAction::make()
+                ->visible(fn (): bool => blank($this->activeRelationManager)),
         ];
     }
 
@@ -35,11 +56,15 @@ class ViewPosition extends ViewRecord
                             ->label('Nama Dapukan'),
                         TextEntry::make('level')
                             ->label('Tingkat')
-                            ->badge()
-                            ->formatStateUsing(fn (GroupLevel $state): string => ucfirst($state->value)),
+                            ->badge(),
+                        TextEntry::make('sort_order')
+                            ->label('Urutan'),
                         TextEntry::make('group.name')
                             ->label('Grup')
                             ->placeholder('-'),
+                        TextEntry::make('participants_count')
+                            ->label('Jumlah Peserta')
+                            ->state(fn (Position $record): int => $record->participants()->count()),
                     ])
                     ->columns(2),
                 Section::make('Status & Lingkup')

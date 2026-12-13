@@ -123,6 +123,7 @@ Aturan konflik P2 memakai `scanned_at` (jam perangkat). Jam perangkat bisa salah
 
 - Rekap per tahun (sekitar 12 pertemuan per tahun), per Jenis Musy, per grup, dan per peserta.
 - Persentase kehadiran, tren antar pertemuan, dan persentase wajib hadir per level dan grup.
+- Tab `Kehadiran Musyawarah` pada detail `Peserta` (`ViewParticipant`): kartu persentase kehadiran, rasio kehadiran daerah / jumlah musyawarah daerah, rasio kehadiran desa / jumlah musyawarah desa, serta ringkasan izin / tidak hadir.
 - Dihitung dari `meeting_participants` (termasuk kolom `level`) dan `attendances`, tidak dari data master.
 - Aturan penghitungan dituliskan di dokumen terpisah sebelum dikerjakan: apakah `izin` dihitung hadir atau tidak, bagaimana peserta yang masuk di tengah tahun dihitung, dan bagaimana pertemuan tanpa peserta dilewati.
 

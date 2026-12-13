@@ -141,3 +141,12 @@ Dokumen ini menjadi acuan tunggal eksekusi perbaikan terintegrasi hasil uji coba
   - Gabungkan Infolist + RelationManager (`'participants'`, `'logs'` → `?relation=participants`, `?relation=logs`).
   - Tab `Informasi Umum`: header action `Ubah` + `ActionGroup` (`Isi / Ubah Notulensi`, `Publikasikan`, `Tutup pertemuan`, `Duplikat`, `Buka Scanner`, `Live Monitor`).
   - Tab `Kehadiran Peserta` & Tab `Log`: header action bersih.
+
+---
+
+## 11. Penyempurnaan Tab View Master Data & Header Action
+
+- [x] **Grup (`ViewGroup`):** Gabungkan menjadi Tab `Informasi Umum` (tambah `Jumlah Peserta`) + Tab `Peserta` (`?relation=participants`).
+- [x] **Dapukan (`ViewPosition`):** Gabungkan menjadi Tab `Informasi Umum` (tambah `Jumlah Peserta` & `Urutan`) + Tab `Peserta` (`?relation=participants`).
+- [x] **Peserta (`ViewParticipant`):** Jadikan `Unduh QR` sebagai `iconButton` dengan tooltip `'Unduh QR Code'` di sebelah kiri tombol `Ubah`.
+- [x] **Jenis Musyawarah (`ViewMeetingType`):** Tambahkan Tab ke-3 `Musyawarah` (`?relation=meetings`) untuk daftar pertemuan terkait.

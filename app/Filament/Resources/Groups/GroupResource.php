@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Groups;
 
 use App\Filament\Resources\Groups\Pages\ListGroups;
 use App\Filament\Resources\Groups\Pages\ViewGroup;
+use App\Filament\Resources\Groups\RelationManagers\ParticipantsRelationManager;
 use App\Filament\Resources\Groups\Schemas\GroupForm;
 use App\Filament\Resources\Groups\Tables\GroupsTable;
 use App\Models\Group;
@@ -60,7 +61,9 @@ class GroupResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            'participants' => ParticipantsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array
