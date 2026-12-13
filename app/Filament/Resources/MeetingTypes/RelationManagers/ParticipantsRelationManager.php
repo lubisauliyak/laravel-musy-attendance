@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\MeetingTypes\RelationManagers;
 
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DetachAction;
+use Filament\Actions\DetachBulkAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -40,6 +43,16 @@ class ParticipantsRelationManager extends RelationManager
                 IconColumn::make('is_active')
                     ->label('Aktif')
                     ->boolean(),
+            ])
+            ->recordActions([
+                DetachAction::make()
+                    ->label('Keluarkan'),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DetachBulkAction::make()
+                        ->label('Keluarkan terpilih'),
+                ]),
             ]);
     }
 }

@@ -13,6 +13,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -61,6 +62,7 @@ class ParticipantsTable
             ])
             ->recordActions([
                 ActionGroup::make([
+                    ViewAction::make(),
                     Action::make('download_qr')
                         ->label('Unduh QR')
                         ->icon(Heroicon::OutlinedQrCode)

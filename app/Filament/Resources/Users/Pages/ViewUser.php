@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Filament\Concerns\HasResourceBreadcrumbs;
 use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\EditAction;
 use Filament\Infolists\Components\IconEntry;
@@ -12,6 +13,8 @@ use Filament\Schemas\Schema;
 
 class ViewUser extends ViewRecord
 {
+    use HasResourceBreadcrumbs;
+
     protected static string $resource = UserResource::class;
 
     protected function getHeaderActions(): array

@@ -44,7 +44,7 @@ class MeetingTypesTable
                     Action::make('manage_participants')
                         ->label('Pilih Peserta')
                         ->icon(Heroicon::OutlinedUsers)
-                        ->url(fn (MeetingType $record): string => MeetingTypeResource::getUrl('participants', ['record' => $record])),
+                        ->url(fn (MeetingType $record): string => MeetingTypeResource::getUrl('view', ['record' => $record, 'relation' => 'participants'])),
                     EditAction::make(),
                 ]),
             ]);

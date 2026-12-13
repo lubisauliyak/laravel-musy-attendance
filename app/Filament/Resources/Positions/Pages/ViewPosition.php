@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Positions\Pages;
 
 use App\Enums\GroupLevel;
+use App\Filament\Concerns\HasResourceBreadcrumbs;
 use App\Filament\Resources\Positions\PositionResource;
 use Filament\Actions\EditAction;
 use Filament\Infolists\Components\IconEntry;
@@ -13,6 +14,8 @@ use Filament\Schemas\Schema;
 
 class ViewPosition extends ViewRecord
 {
+    use HasResourceBreadcrumbs;
+
     protected static string $resource = PositionResource::class;
 
     protected function getHeaderActions(): array

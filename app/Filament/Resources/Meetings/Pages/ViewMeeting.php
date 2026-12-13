@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Meetings\Pages;
 
 use App\Enums\MeetingStatus;
+use App\Filament\Concerns\HasResourceBreadcrumbs;
 use App\Filament\Resources\Meetings\MeetingResource;
 use App\Models\Meeting;
 use App\Models\User;
@@ -23,6 +24,8 @@ use Illuminate\Support\HtmlString;
 
 class ViewMeeting extends ViewRecord
 {
+    use HasResourceBreadcrumbs;
+
     protected static string $resource = MeetingResource::class;
 
     public function hasCombinedRelationManagerTabsWithContent(): bool
@@ -33,6 +36,17 @@ class ViewMeeting extends ViewRecord
     public function getContentTabLabel(): ?string
     {
         return 'Informasi Umum';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function getRelationBreadcrumbLabels(): array
+    {
+        return [
+            'participants' => 'Kehadiran Peserta',
+            'logs' => 'Log',
+        ];
     }
 
     public function infolist(Schema $schema): Schema

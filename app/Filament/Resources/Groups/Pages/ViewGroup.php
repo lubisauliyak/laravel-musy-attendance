@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Groups\Pages;
 
 use App\Enums\GroupLevel;
+use App\Filament\Concerns\HasResourceBreadcrumbs;
 use App\Filament\Resources\Groups\GroupResource;
 use Filament\Actions\EditAction;
 use Filament\Infolists\Components\IconEntry;
@@ -13,6 +14,8 @@ use Filament\Schemas\Schema;
 
 class ViewGroup extends ViewRecord
 {
+    use HasResourceBreadcrumbs;
+
     protected static string $resource = GroupResource::class;
 
     protected function getHeaderActions(): array
