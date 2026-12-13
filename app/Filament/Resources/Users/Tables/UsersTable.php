@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
-use App\Enums\UserRole;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -14,7 +13,6 @@ use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +24,7 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')
                     ->label('Nama')
@@ -39,15 +38,13 @@ class UsersTable
                     ->sortable(),
                 TextColumn::make('role')
                     ->label('Peran')
-                    ->badge(),
+                    ->badge()
+                    ->sortable(),
                 IconColumn::make('is_active')
                     ->label('Aktif')
                     ->boolean(),
             ])
             ->filters([
-                SelectFilter::make('role')
-                    ->label('Peran')
-                    ->options(UserRole::class),
                 TernaryFilter::make('is_active')
                     ->label('Status Aktif'),
             ])

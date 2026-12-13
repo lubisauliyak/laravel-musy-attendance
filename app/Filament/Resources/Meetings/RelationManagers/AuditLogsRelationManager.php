@@ -7,12 +7,18 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class AuditLogsRelationManager extends RelationManager
 {
     protected static string $relationship = 'auditLogs';
 
     protected static ?string $title = 'Log Pertemuan';
+
+    public static function getBadge(Model $ownerRecord, string $pageClass): ?string
+    {
+        return (string) $ownerRecord->auditLogs()->count();
+    }
 
     public function table(Table $table): Table
     {

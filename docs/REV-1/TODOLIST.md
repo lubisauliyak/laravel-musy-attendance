@@ -100,3 +100,44 @@ Dokumen ini menjadi acuan tunggal eksekusi perbaikan terintegrasi hasil uji coba
   - Pasang `HasUid` pada model `Group`, `Position`, `Participant`, `MeetingType`, dan `User` (selaras dengan `Meeting`).
 - [x] **Verifikasi:**
   - Pastikan seluruh route Filament (`list`, `create`, `edit`, `view`, `manage_participants`) berjalan dengan `uid` dan seluruh test PHPUnit + Pint lulus.
+
+---
+
+## 8. Konsistensi UI/UX, Satu Pintu Login, & Tabel
+
+- [x] **ActionGroup Tabel Filament:**
+  - Bungkus `->recordActions([...])` dengan `ActionGroup::make([...])` pada `MeetingsTable`, `MeetingTypesTable`, `ParticipantsTable`, dan `MeetingParticipantsRelationManager`.
+- [x] **Satu Pintu Login Filament & Tema:**
+  - Arahkan `/` dan `/login` ke `filament.admin.auth.login` (`/admin/login`), sesuaikan `Login::authenticate()` & `LoginResponse` agar `admin` ke `/admin` dan `scanner` ke `/scan`.
+  - Gunakan `Color::Emerald` sebagai `primary` dan pasang `favicon(asset('favicon.ico'))` di `AdminPanelProvider`.
+- [x] **Badge Enum, Tab Filter, & Default Sort (`Groups` & `Positions`):**
+  - Tambahkan `HasColor` pada `GroupLevel` (`Daerah`: `primary`, `Desa`: `info`, `Kelompok`: `gray`).
+  - Tambahkan `getTabs()` dengan badge jumlah data (`Semua`, `Daerah`, `Desa`, `Kelompok`) pada `ListGroups` dan `ListPositions`, serta `defaultSort` terstruktur.
+
+---
+
+## 9. Rencana Penyesuaian Lanjutan (Participants, `sort_order` Dapukan, & Delete Guard)
+
+- [x] **Participants (`ListParticipants` & `ParticipantsTable`):**
+  - Tambahkan `getTabs()` (`Semua`, `Daerah`, `Desa`, `Kelompok`, `Dihapus`) dengan badge jumlah data, `defaultSort('name')`, dan hapus `TrashedFilter`.
+- [x] **Kolom `sort_order` pada Dapukan (`Positions`):**
+  - Tambah `unsignedSmallInteger('sort_order')->default(1)` di create migration `positions`, auto-fill per `group_id` + `level` di `Position` & `PositionForm`, serta tampilkan & urutkan di `PositionsTable`.
+- [x] **Notifikasi Jelas Saat Hapus Data Bereferensi (Non-SoftDeletes):**
+  - Tangani `QueryException` (`23000`) / cek relasi pada `DeleteAction` agar menampilkan notifikasi error yang jelas alih-alih error SQL 500.
+
+---
+
+## 10. Penamaan Menu, Tab View Detail, & Header Action Kontekstual
+
+- [x] **Penamaan Grup Menu & Resource:**
+  - Ubah grup navigasi `'Musyawarah'` → `'Pertemuan'` di `AdminPanelProvider`.
+  - `MeetingTypeResource`: label `'Jenis Musyawarah'` (slug tetap `meeting-types`).
+  - `MeetingResource`: label `'Musyawarah'` (slug tetap `meetings`).
+- [x] **Tab View `Jenis Musyawarah` (`ViewMeetingType`):**
+  - Buat `ViewMeetingType` + `ParticipantsRelationManager` dengan key `'participants'` (`?relation=participants`).
+  - Tab `Informasi Umum`: header action hanya `EditAction` (`Ubah`).
+  - Tab `Peserta Musyawarah`: header action hanya `Pilih Peserta` (link ke `ManageMeetingTypeParticipants`).
+- [x] **Tab View `Musyawarah` (`ViewMeeting`):**
+  - Gabungkan Infolist + RelationManager (`'participants'`, `'logs'` → `?relation=participants`, `?relation=logs`).
+  - Tab `Informasi Umum`: header action `Ubah` + `ActionGroup` (`Isi / Ubah Notulensi`, `Publikasikan`, `Tutup pertemuan`, `Duplikat`, `Buka Scanner`, `Live Monitor`).
+  - Tab `Kehadiran Peserta` & Tab `Log`: header action bersih.

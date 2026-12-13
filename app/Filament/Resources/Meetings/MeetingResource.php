@@ -25,13 +25,13 @@ class MeetingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = null;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Musyawarah';
+    protected static string|UnitEnum|null $navigationGroup = 'Pertemuan';
 
-    protected static ?string $navigationLabel = 'Pertemuan';
+    protected static ?string $navigationLabel = 'Musyawarah';
 
-    protected static ?string $modelLabel = 'Pertemuan';
+    protected static ?string $modelLabel = 'Musyawarah';
 
-    protected static ?string $pluralModelLabel = 'Pertemuan';
+    protected static ?string $pluralModelLabel = 'Musyawarah';
 
     protected static ?int $navigationSort = 2;
 
@@ -48,8 +48,8 @@ class MeetingResource extends Resource
     public static function getRelations(): array
     {
         return [
-            MeetingParticipantsRelationManager::class,
-            AuditLogsRelationManager::class,
+            'participants' => MeetingParticipantsRelationManager::class,
+            'logs' => AuditLogsRelationManager::class,
         ];
     }
 

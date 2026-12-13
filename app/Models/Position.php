@@ -23,6 +23,7 @@ class Position extends Model
         'group_id',
         'name',
         'level',
+        'sort_order',
         'is_active',
     ];
 
@@ -33,8 +34,23 @@ class Position extends Model
     {
         return [
             'level' => GroupLevel::class,
+            'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Position $position): void {
+            if (empty($position->sort_order) || $position->sort_order < 1) {
+                $maxOrder = static::withoutGlobalScopes()
+                    ->where('group_id', $position->group_id)
+                    ->where('level', $position->level)
+                    ->max('sort_order');
+
+                $position->sort_order = ((int) $maxOrder) + 1;
+            }
+        });
     }
 
     public function group(): BelongsTo

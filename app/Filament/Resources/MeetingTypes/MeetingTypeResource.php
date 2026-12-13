@@ -6,6 +6,8 @@ use App\Filament\Resources\MeetingTypes\Pages\CreateMeetingType;
 use App\Filament\Resources\MeetingTypes\Pages\EditMeetingType;
 use App\Filament\Resources\MeetingTypes\Pages\ListMeetingTypes;
 use App\Filament\Resources\MeetingTypes\Pages\ManageMeetingTypeParticipants;
+use App\Filament\Resources\MeetingTypes\Pages\ViewMeetingType;
+use App\Filament\Resources\MeetingTypes\RelationManagers\ParticipantsRelationManager;
 use App\Filament\Resources\MeetingTypes\Schemas\MeetingTypeForm;
 use App\Filament\Resources\MeetingTypes\Tables\MeetingTypesTable;
 use App\Models\MeetingType;
@@ -21,13 +23,13 @@ class MeetingTypeResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = null;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Musyawarah';
+    protected static string|UnitEnum|null $navigationGroup = 'Pertemuan';
 
-    protected static ?string $navigationLabel = 'Jenis Musy';
+    protected static ?string $navigationLabel = 'Jenis Musyawarah';
 
-    protected static ?string $modelLabel = 'Jenis Musy';
+    protected static ?string $modelLabel = 'Jenis Musyawarah';
 
-    protected static ?string $pluralModelLabel = 'Jenis Musy';
+    protected static ?string $pluralModelLabel = 'Jenis Musyawarah';
 
     protected static ?int $navigationSort = 1;
 
@@ -43,7 +45,9 @@ class MeetingTypeResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            'participants' => ParticipantsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array
@@ -51,6 +55,7 @@ class MeetingTypeResource extends Resource
         return [
             'index' => ListMeetingTypes::route('/'),
             'create' => CreateMeetingType::route('/create'),
+            'view' => ViewMeetingType::route('/{record}'),
             'edit' => EditMeetingType::route('/{record}/edit'),
             'participants' => ManageMeetingTypeParticipants::route('/{record}/participants'),
         ];

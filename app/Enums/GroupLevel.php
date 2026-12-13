@@ -2,13 +2,23 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
-enum GroupLevel: string implements HasLabel
+enum GroupLevel: string implements HasColor, HasLabel
 {
     case Daerah = 'daerah';
     case Desa = 'desa';
     case Kelompok = 'kelompok';
+
+    public function getColor(): string|array|null
+    {
+        return match ($this) {
+            self::Daerah => 'primary',
+            self::Desa => 'info',
+            self::Kelompok => 'gray',
+        };
+    }
 
     public function getLabel(): string
     {

@@ -18,6 +18,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
 class MeetingParticipantsRelationManager extends RelationManager
@@ -25,6 +26,11 @@ class MeetingParticipantsRelationManager extends RelationManager
     protected static string $relationship = 'meetingParticipants';
 
     protected static ?string $title = 'Peserta & Status Kehadiran';
+
+    public static function getBadge(Model $ownerRecord, string $pageClass): ?string
+    {
+        return (string) $ownerRecord->meetingParticipants()->count();
+    }
 
     public function table(Table $table): Table
     {

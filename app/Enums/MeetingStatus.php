@@ -19,8 +19,8 @@ enum MeetingStatus: string implements HasLabel
     {
         return match ($this) {
             self::Draft => 'Draf',
-            self::Published => 'Dipublikasikan',
-            self::Closed => 'Ditutup',
+            self::Published => 'Publis',
+            self::Closed => 'Tutup',
         };
     }
 }

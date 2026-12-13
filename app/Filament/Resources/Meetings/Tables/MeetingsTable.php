@@ -15,8 +15,8 @@ use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
 
 class MeetingsTable
@@ -42,12 +42,8 @@ class MeetingsTable
                     ->badge(),
                 TextColumn::make('meeting_participants_count')
                     ->label('Peserta')
-                    ->counts('meetingParticipants'),
-            ])
-            ->filters([
-                SelectFilter::make('status')
-                    ->label('Status')
-                    ->options(MeetingStatus::class),
+                    ->counts('meetingParticipants')
+                    ->sortable(),
             ])
             ->recordActions([
                 ActionGroup::make([
@@ -119,7 +115,20 @@ class MeetingsTable
                         }),
                     ViewAction::make(),
                     EditAction::make(),
-                    DeleteAction::make(),
+                    DeleteAction::make()
+                        ->using(function (Meeting $record): bool {
+                            try {
+                                return (bool) $record->delete();
+                            } catch (QueryException) {
+                                Notification::make()
+                                    ->danger()
+                                    ->title('Pertemuan tidak dapat dihapus')
+                                    ->body('Pertemuan ini masih memiliki data peserta atau kehadiran yang terhubung.')
+                                    ->send();
+
+                                return false;
+                            }
+                        }),
                 ]),
             ]);
     }

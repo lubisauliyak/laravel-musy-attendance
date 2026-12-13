@@ -47,6 +47,7 @@ erDiagram
         char26 uid UK "ULID, dipakai di URL"
         varchar100 name
         varchar30 level "level grup tempat berlaku"
+        smallint sort_order
         boolean is_active
         timestamp created_at
         timestamp updated_at

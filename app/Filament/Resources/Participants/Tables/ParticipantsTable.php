@@ -19,7 +19,6 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -30,6 +29,7 @@ class ParticipantsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('name')
             ->columns([
                 TextColumn::make('member_code')
                     ->label('Kode')
@@ -58,7 +58,6 @@ class ParticipantsTable
                     ->relationship('position', 'name'),
                 TernaryFilter::make('is_active')
                     ->label('Status Aktif'),
-                TrashedFilter::make(),
             ])
             ->recordActions([
                 ActionGroup::make([

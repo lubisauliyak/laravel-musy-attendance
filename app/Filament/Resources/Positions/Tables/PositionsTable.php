@@ -2,21 +2,21 @@
 
 namespace App\Filament\Resources\Positions\Tables;
 
-use App\Enums\GroupLevel;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PositionsTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort(fn (Builder $query): Builder => $query->orderBy('level')->orderBy('sort_order')->orderBy('name'))
             ->columns([
                 TextColumn::make('group.name')
                     ->label('Grup')
@@ -28,15 +28,16 @@ class PositionsTable
                     ->sortable(),
                 TextColumn::make('level')
                     ->label('Tingkat')
-                    ->badge(),
+                    ->badge()
+                    ->sortable(),
+                TextColumn::make('sort_order')
+                    ->label('Urutan')
+                    ->sortable(),
                 IconColumn::make('is_active')
                     ->label('Aktif')
                     ->boolean(),
             ])
             ->filters([
-                SelectFilter::make('level')
-                    ->label('Tingkat')
-                    ->options(GroupLevel::class),
                 TernaryFilter::make('is_active')
                     ->label('Status Aktif'),
             ])

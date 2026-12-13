@@ -34,13 +34,13 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Musy')
             ->favicon(asset('favicon.ico'))
             ->colors([
-                'primary' => Color::Olive,
+                'primary' => Color::Emerald,
             ])
             ->navigationGroups([
                 NavigationGroup::make('Data Master')
                     ->icon(Heroicon::OutlinedCircleStack)
                     ->collapsed(),
-                NavigationGroup::make('Musyawarah')
+                NavigationGroup::make('Pertemuan')
                     ->icon(Heroicon::OutlinedCalendarDays),
                 NavigationGroup::make('Pengaturan')
                     ->icon(Heroicon::OutlinedCog6Tooth)
