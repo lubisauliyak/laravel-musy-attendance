@@ -33,6 +33,7 @@ erDiagram
 
     groups {
         bigint id PK
+        char26 uid UK "ULID, dipakai di URL"
         bigint parent_id FK "null untuk daerah"
         varchar30 level "daerah, desa, kelompok"
         varchar150 name
@@ -43,6 +44,7 @@ erDiagram
 
     positions {
         bigint id PK
+        char26 uid UK "ULID, dipakai di URL"
         varchar100 name
         varchar30 level "level grup tempat berlaku"
         boolean is_active
@@ -52,6 +54,7 @@ erDiagram
 
     participants {
         bigint id PK
+        char26 uid UK "ULID, dipakai di URL"
         bigint group_id FK
         bigint position_id FK
         varchar8 member_code UK "immutable"
@@ -64,6 +67,7 @@ erDiagram
 
     users {
         bigint id PK
+        char26 uid UK "ULID, dipakai di URL"
         bigint group_id FK
         varchar150 name
         varchar190 email UK
@@ -76,6 +80,7 @@ erDiagram
 
     meeting_types {
         bigint id PK
+        char26 uid UK "ULID, dipakai di URL"
         bigint group_id FK
         varchar150 name
         varchar200 default_title "null"

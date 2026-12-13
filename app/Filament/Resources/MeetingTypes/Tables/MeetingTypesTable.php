@@ -5,6 +5,7 @@ namespace App\Filament\Resources\MeetingTypes\Tables;
 use App\Filament\Resources\MeetingTypes\MeetingTypeResource;
 use App\Models\MeetingType;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -40,11 +41,13 @@ class MeetingTypesTable
                     ->label('Status Aktif'),
             ])
             ->recordActions([
-                Action::make('manage_participants')
-                    ->label('Pilih Peserta')
-                    ->icon(Heroicon::OutlinedUsers)
-                    ->url(fn (MeetingType $record): string => MeetingTypeResource::getUrl('participants', ['record' => $record])),
-                EditAction::make(),
+                ActionGroup::make([
+                    Action::make('manage_participants')
+                        ->label('Pilih Peserta')
+                        ->icon(Heroicon::OutlinedUsers)
+                        ->url(fn (MeetingType $record): string => MeetingTypeResource::getUrl('participants', ['record' => $record])),
+                    EditAction::make(),
+                ]),
             ]);
     }
 }

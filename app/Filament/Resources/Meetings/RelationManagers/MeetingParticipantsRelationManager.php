@@ -9,6 +9,7 @@ use App\Models\MeetingParticipant;
 use App\Models\User;
 use App\Services\AttendanceService;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -63,55 +64,57 @@ class MeetingParticipantsRelationManager extends RelationManager
                     ->placeholder('-'),
             ])
             ->recordActions([
-                Action::make('correct')
-                    ->label('Koreksi status')
-                    ->icon(Heroicon::OutlinedPencilSquare)
-                    ->visible(function (): bool {
-                        /** @var Meeting $meeting */
-                        $meeting = $this->getOwnerRecord();
+                ActionGroup::make([
+                    Action::make('correct')
+                        ->label('Koreksi status')
+                        ->icon(Heroicon::OutlinedPencilSquare)
+                        ->visible(function (): bool {
+                            /** @var Meeting $meeting */
+                            $meeting = $this->getOwnerRecord();
 
-                        return $meeting->status === MeetingStatus::Closed;
-                    })
-                    ->fillForm(fn (MeetingParticipant $record): array => [
-                        'status' => $record->attendance?->status?->value ?? AttendanceStatus::Present->value,
-                        'represented_by' => $record->attendance?->represented_by,
-                    ])
-                    ->schema([
-                        Select::make('status')
-                            ->label('Status Baru')
-                            ->options(AttendanceStatus::class)
-                            ->required(),
-                        TextInput::make('represented_by')
-                            ->label('Catatan Utusan (Opsional)')
-                            ->maxLength(255),
-                        Textarea::make('reason')
-                            ->label('Alasan Koreksi')
-                            ->required()
-                            ->rows(3),
-                    ])
-                    ->requiresConfirmation()
-                    ->modalHeading('Koreksi Status Kehadiran')
-                    ->modalSubmitActionLabel('Simpan Koreksi')
-                    ->action(function (MeetingParticipant $record, array $data, AttendanceService $service): void {
-                        /** @var Meeting $meeting */
-                        $meeting = $this->getOwnerRecord();
-                        /** @var User $actor */
-                        $actor = Auth::user();
+                            return $meeting->status === MeetingStatus::Closed;
+                        })
+                        ->fillForm(fn (MeetingParticipant $record): array => [
+                            'status' => $record->attendance?->status?->value ?? AttendanceStatus::Present->value,
+                            'represented_by' => $record->attendance?->represented_by,
+                        ])
+                        ->schema([
+                            Select::make('status')
+                                ->label('Status Baru')
+                                ->options(AttendanceStatus::class)
+                                ->required(),
+                            TextInput::make('represented_by')
+                                ->label('Catatan Utusan (Opsional)')
+                                ->maxLength(255),
+                            Textarea::make('reason')
+                                ->label('Alasan Koreksi')
+                                ->required()
+                                ->rows(3),
+                        ])
+                        ->requiresConfirmation()
+                        ->modalHeading('Koreksi Status Kehadiran')
+                        ->modalSubmitActionLabel('Simpan Koreksi')
+                        ->action(function (MeetingParticipant $record, array $data, AttendanceService $service): void {
+                            /** @var Meeting $meeting */
+                            $meeting = $this->getOwnerRecord();
+                            /** @var User $actor */
+                            $actor = Auth::user();
 
-                        $service->correctAfterClosed(
-                            meeting: $meeting,
-                            snapshot: $record,
-                            actor: $actor,
-                            newStatus: AttendanceStatus::from((string) $data['status']),
-                            reason: (string) $data['reason'],
-                            representedBy: $data['represented_by'] ?? null,
-                        );
+                            $service->correctAfterClosed(
+                                meeting: $meeting,
+                                snapshot: $record,
+                                actor: $actor,
+                                newStatus: AttendanceStatus::from((string) $data['status']),
+                                reason: (string) $data['reason'],
+                                representedBy: $data['represented_by'] ?? null,
+                            );
 
-                        Notification::make()
-                            ->success()
-                            ->title('Status kehadiran dikoreksi')
-                            ->send();
-                    }),
+                            Notification::make()
+                                ->success()
+                                ->title('Status kehadiran dikoreksi')
+                                ->send();
+                        }),
+                ]),
             ]);
     }
 }

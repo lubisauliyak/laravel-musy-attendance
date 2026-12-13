@@ -81,6 +81,6 @@ class MeetingTypeServiceTest extends TestCase
 
         $this->actingAs($admin);
         $this->get('/admin/meeting-types')->assertOk();
-        $this->get("/admin/meeting-types/{$meetingType->getKey()}/participants")->assertOk();
+        $this->get("/admin/meeting-types/{$meetingType->getRouteKey()}/participants")->assertOk();
     }
 }

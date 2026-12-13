@@ -8,6 +8,7 @@ use App\Models\Meeting;
 use App\Models\User;
 use App\Services\MeetingService;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -49,75 +50,77 @@ class MeetingsTable
                     ->options(MeetingStatus::class),
             ])
             ->recordActions([
-                Action::make('publish')
-                    ->label('Publikasikan')
-                    ->icon(Heroicon::OutlinedCheckCircle)
-                    ->color('success')
-                    ->visible(fn (Meeting $record): bool => $record->status === MeetingStatus::Draft)
-                    ->requiresConfirmation()
-                    ->modalHeading('Publikasikan Pertemuan')
-                    ->modalDescription(function (Meeting $record, MeetingService $service): string {
-                        $preview = $service->previewPublish($record);
-                        $text = "Peserta aktif yang akan masuk snapshot: {$preview['active_count']} orang.";
+                ActionGroup::make([
+                    Action::make('publish')
+                        ->label('Publikasikan')
+                        ->icon(Heroicon::OutlinedCheckCircle)
+                        ->color('success')
+                        ->visible(fn (Meeting $record): bool => $record->status === MeetingStatus::Draft)
+                        ->requiresConfirmation()
+                        ->modalHeading('Publikasikan Pertemuan')
+                        ->modalDescription(function (Meeting $record, MeetingService $service): string {
+                            $preview = $service->previewPublish($record);
+                            $text = "Peserta aktif yang akan masuk snapshot: {$preview['active_count']} orang.";
 
-                        if ($preview['excluded_inactive_count'] > 0) {
-                            $text .= " Peringatan: {$preview['excluded_inactive_count']} peserta nonaktif/terhapus akan dikecualikan.";
-                        }
+                            if ($preview['excluded_inactive_count'] > 0) {
+                                $text .= " Peringatan: {$preview['excluded_inactive_count']} peserta nonaktif/terhapus akan dikecualikan.";
+                            }
 
-                        return $text;
-                    })
-                    ->modalSubmitActionLabel('Ya, publikasikan')
-                    ->action(function (Meeting $record, MeetingService $service): void {
-                        /** @var User $actor */
-                        $actor = Auth::user();
-                        $result = $service->publish($record, $actor);
+                            return $text;
+                        })
+                        ->modalSubmitActionLabel('Ya, publikasikan')
+                        ->action(function (Meeting $record, MeetingService $service): void {
+                            /** @var User $actor */
+                            $actor = Auth::user();
+                            $result = $service->publish($record, $actor);
 
-                        Notification::make()
-                            ->success()
-                            ->title('Pertemuan dipublikasikan')
-                            ->body("Snapshot {$result['snapshot_count']} peserta berhasil dibuat.")
-                            ->send();
-                    }),
-                Action::make('close')
-                    ->label('Tutup pertemuan')
-                    ->icon(Heroicon::OutlinedLockClosed)
-                    ->color('danger')
-                    ->visible(fn (Meeting $record): bool => $record->status === MeetingStatus::Published)
-                    ->requiresConfirmation()
-                    ->modalHeading('Tutup Pertemuan')
-                    ->modalDescription(function (Meeting $record, MeetingService $service): string {
-                        $preview = $service->previewClose($record);
+                            Notification::make()
+                                ->success()
+                                ->title('Pertemuan dipublikasikan')
+                                ->body("Snapshot {$result['snapshot_count']} peserta berhasil dibuat.")
+                                ->send();
+                        }),
+                    Action::make('close')
+                        ->label('Tutup pertemuan')
+                        ->icon(Heroicon::OutlinedLockClosed)
+                        ->color('danger')
+                        ->visible(fn (Meeting $record): bool => $record->status === MeetingStatus::Published)
+                        ->requiresConfirmation()
+                        ->modalHeading('Tutup Pertemuan')
+                        ->modalDescription(function (Meeting $record, MeetingService $service): string {
+                            $preview = $service->previewClose($record);
 
-                        return "Ringkasan saat ini: Hadir {$preview['present']}, Izin {$preview['excused']}, Belum tercatat (akan menjadi Tidak hadir) {$preview['unrecorded']}. Setelah ditutup, petugas presensi terkunci.";
-                    })
-                    ->modalSubmitActionLabel('Ya, tutup pertemuan')
-                    ->action(function (Meeting $record, MeetingService $service): void {
-                        /** @var User $actor */
-                        $actor = Auth::user();
-                        $summary = $service->close($record, $actor);
+                            return "Ringkasan saat ini: Hadir {$preview['present']}, Izin {$preview['excused']}, Belum tercatat (akan menjadi Tidak hadir) {$preview['unrecorded']}. Setelah ditutup, petugas presensi terkunci.";
+                        })
+                        ->modalSubmitActionLabel('Ya, tutup pertemuan')
+                        ->action(function (Meeting $record, MeetingService $service): void {
+                            /** @var User $actor */
+                            $actor = Auth::user();
+                            $summary = $service->close($record, $actor);
 
-                        Notification::make()
-                            ->success()
-                            ->title('Pertemuan ditutup')
-                            ->body("Rekap akhir: Hadir {$summary['present']}, Izin {$summary['excused']}, Tidak hadir {$summary['absent']}.")
-                            ->send();
-                    }),
-                Action::make('clone')
-                    ->label('Duplikat')
-                    ->icon(Heroicon::OutlinedDocumentDuplicate)
-                    ->requiresConfirmation()
-                    ->modalHeading('Duplikat Pertemuan')
-                    ->modalDescription('Judul, lokasi, Jenis Musy, dan agenda akan disalin ke draf baru. Waktu mulai wajib diisi ulang.')
-                    ->action(function (Meeting $record, MeetingService $service): mixed {
-                        /** @var User $actor */
-                        $actor = Auth::user();
-                        $cloned = $service->clone($record, $actor);
+                            Notification::make()
+                                ->success()
+                                ->title('Pertemuan ditutup')
+                                ->body("Rekap akhir: Hadir {$summary['present']}, Izin {$summary['excused']}, Tidak hadir {$summary['absent']}.")
+                                ->send();
+                        }),
+                    Action::make('clone')
+                        ->label('Duplikat')
+                        ->icon(Heroicon::OutlinedDocumentDuplicate)
+                        ->requiresConfirmation()
+                        ->modalHeading('Duplikat Pertemuan')
+                        ->modalDescription('Judul, lokasi, Jenis Musy, dan agenda akan disalin ke draf baru. Waktu mulai wajib diisi ulang.')
+                        ->action(function (Meeting $record, MeetingService $service): mixed {
+                            /** @var User $actor */
+                            $actor = Auth::user();
+                            $cloned = $service->clone($record, $actor);
 
-                        return redirect(MeetingResource::getUrl('edit', ['record' => $cloned]));
-                    }),
-                ViewAction::make(),
-                EditAction::make(),
-                DeleteAction::make(),
+                            return redirect(MeetingResource::getUrl('edit', ['record' => $cloned]));
+                        }),
+                    ViewAction::make(),
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]),
             ]);
     }
 }

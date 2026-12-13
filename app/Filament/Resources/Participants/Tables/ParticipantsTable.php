@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Participants\Tables;
 use App\Models\Participant;
 use App\Services\QrCardService;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -60,25 +61,27 @@ class ParticipantsTable
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                Action::make('download_qr')
-                    ->label('Unduh QR')
-                    ->icon(Heroicon::OutlinedQrCode)
-                    ->action(function (Participant $record, QrCardService $qrCardService): StreamedResponse {
-                        $record->loadMissing(['group', 'position']);
-                        $png = $qrCardService->generatePng($record);
-                        $filename = $qrCardService->buildFilename($record);
+                ActionGroup::make([
+                    Action::make('download_qr')
+                        ->label('Unduh QR')
+                        ->icon(Heroicon::OutlinedQrCode)
+                        ->action(function (Participant $record, QrCardService $qrCardService): StreamedResponse {
+                            $record->loadMissing(['group', 'position']);
+                            $png = $qrCardService->generatePng($record);
+                            $filename = $qrCardService->buildFilename($record);
 
-                        return response()->streamDownload(
-                            static function () use ($png): void {
-                                echo $png;
-                            },
-                            $filename,
-                            ['Content-Type' => 'image/png']
-                        );
-                    }),
-                EditAction::make(),
-                DeleteAction::make(),
-                RestoreAction::make(),
+                            return response()->streamDownload(
+                                static function () use ($png): void {
+                                    echo $png;
+                                },
+                                $filename,
+                                ['Content-Type' => 'image/png']
+                            );
+                        }),
+                    EditAction::make(),
+                    DeleteAction::make(),
+                    RestoreAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

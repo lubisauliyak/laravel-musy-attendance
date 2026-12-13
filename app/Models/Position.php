@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\GroupLevel;
+use App\Models\Concerns\HasUid;
 use App\Models\Scopes\GroupScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[ScopedBy([GroupScope::class])]
 class Position extends Model
 {
-    use HasFactory;
+    use HasFactory, HasUid;
 
     /**
      * @var list<string>

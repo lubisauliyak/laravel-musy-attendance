@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Auth\Login;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AuthenticationAndRoleTest extends TestCase
@@ -21,12 +23,14 @@ class AuthenticationAndRoleTest extends TestCase
             'password' => 'secret123',
         ]);
 
-        $response = $this->post('/login', [
-            'email' => $admin->email,
-            'password' => 'secret123',
-        ]);
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => $admin->email,
+                'password' => 'secret123',
+            ])
+            ->call('authenticate')
+            ->assertRedirect('/admin');
 
-        $response->assertRedirect('/admin');
         $this->actingAs($admin)->get('/admin')->assertOk();
     }
 
@@ -36,12 +40,14 @@ class AuthenticationAndRoleTest extends TestCase
             'password' => 'secret123',
         ]);
 
-        $response = $this->post('/login', [
-            'email' => $scanner->email,
-            'password' => 'secret123',
-        ]);
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => $scanner->email,
+                'password' => 'secret123',
+            ])
+            ->call('authenticate')
+            ->assertRedirect('/scan');
 
-        $response->assertRedirect('/scan');
         $this->actingAs($scanner)->get('/scan')->assertOk();
         $this->actingAs($scanner)->get('/admin')->assertForbidden();
     }
@@ -52,10 +58,13 @@ class AuthenticationAndRoleTest extends TestCase
             'password' => 'secret123',
         ]);
 
-        $this->post('/login', [
-            'email' => $inactive->email,
-            'password' => 'secret123',
-        ])->assertSessionHasErrors('email');
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => $inactive->email,
+                'password' => 'secret123',
+            ])
+            ->call('authenticate')
+            ->assertHasErrors(['data.email']);
 
         $this->assertGuest();
 

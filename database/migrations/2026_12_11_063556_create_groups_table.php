@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('groups', function (Blueprint $table): void {
             $table->id();
+            $table->char('uid', 26)->unique();
             $table->foreignId('parent_id')->nullable()->constrained('groups')->restrictOnDelete();
             $table->string('level', 30);
             $table->string('name', 150);

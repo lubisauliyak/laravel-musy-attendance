@@ -32,8 +32,9 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(Login::class)
             ->brandName('Musy')
+            ->favicon(asset('favicon.ico'))
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Olive,
             ])
             ->navigationGroups([
                 NavigationGroup::make('Data Master')

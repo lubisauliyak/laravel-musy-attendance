@@ -87,3 +87,16 @@ Dokumen ini menjadi acuan tunggal eksekusi perbaikan terintegrasi hasil uji coba
 1. Tidak ada lagi kebocoran tampilan `daerah` lain di `Grup`, `Dapukan`, maupun `Pengguna` se-level.
 2. Sidebar Filament rapi sesuai urutan `Data Master` (collapsed) -> `Musyawarah` (terbuka) -> `Pengaturan` (collapsed), hanya grup yang ber-icon.
 3. Seluruh test PHPUnit dan Pint lulus, serta siap `git pull` + `php artisan migrate:fresh --seed` di hosting.
+
+---
+
+## 7. Penyeragaman `uid` (ULID) di URL Resource
+
+- [x] **Migration `uid` (`char(26)`, unique):**
+  - Tambahkan kolom `uid` langsung pada file create migration `groups`, `positions`, `participants`, dan `meeting_types`.
+  - Buat migration baru terpisah `add_uid_to_users_table` untuk tabel `users` (tidak mengubah file create migration `users`).
+- [x] **Model & Route Key (`HasUid`):**
+  - Buat trait `HasUid` (mengisi `Str::ulid()` pada event `creating` jika kosong + `getRouteKeyName(): string { return 'uid'; }`).
+  - Pasang `HasUid` pada model `Group`, `Position`, `Participant`, `MeetingType`, dan `User` (selaras dengan `Meeting`).
+- [x] **Verifikasi:**
+  - Pastikan seluruh route Filament (`list`, `create`, `edit`, `view`, `manage_participants`) berjalan dengan `uid` dan seluruh test PHPUnit + Pint lulus.

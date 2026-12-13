@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUid;
 use App\Models\Scopes\GroupScope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +18,7 @@ use RuntimeException;
 #[ScopedBy([GroupScope::class])]
 class Participant extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasUid, SoftDeletes;
 
     /**
      * @var list<string>

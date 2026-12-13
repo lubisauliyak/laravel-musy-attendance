@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('meeting_types', function (Blueprint $table): void {
             $table->id();
+            $table->char('uid', 26)->unique();
             $table->foreignId('group_id')->constrained('groups')->restrictOnDelete();
             $table->string('name', 150);
             $table->string('default_title', 200)->nullable();
