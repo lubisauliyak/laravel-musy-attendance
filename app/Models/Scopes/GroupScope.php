@@ -27,6 +27,10 @@ class GroupScope implements Scope
             return;
         }
 
+        if ($user->isSuperadmin()) {
+            return;
+        }
+
         $groupIds = $user->accessibleGroupIds();
 
         if ($groupIds === []) {

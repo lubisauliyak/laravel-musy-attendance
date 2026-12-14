@@ -56,7 +56,23 @@ class UserForm
                     ->required(),
                 Select::make('role')
                     ->label('Peran')
-                    ->options(UserRole::class)
+                    ->options(function (): array {
+                        $roles = UserRole::cases();
+
+                        if (! Auth::user()?->isSuperadmin()) {
+                            $roles = array_filter(
+                                $roles,
+                                fn (UserRole $role): bool => $role !== UserRole::Superadmin
+                            );
+                        }
+
+                        $options = [];
+                        foreach ($roles as $role) {
+                            $options[$role->value] = $role->getLabel();
+                        }
+
+                        return $options;
+                    })
                     ->default(UserRole::Scanner)
                     ->required(),
                 Toggle::make('is_active')

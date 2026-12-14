@@ -8,12 +8,20 @@ class UserPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_active && $user->isAdmin();
+        return $user->is_active && ($user->isAdmin() || $user->isSuperadmin());
     }
 
     public function view(User $user, User $model): bool
     {
-        if (! $user->is_active || ! $user->isAdmin()) {
+        if (! $user->is_active) {
+            return false;
+        }
+
+        if ($user->isSuperadmin()) {
+            return true;
+        }
+
+        if (! $user->isAdmin()) {
             return false;
         }
 
@@ -34,7 +42,7 @@ class UserPolicy
 
     public function create(User $user): bool
     {
-        return $user->is_active && $user->isAdmin();
+        return $user->is_active && ($user->isAdmin() || $user->isSuperadmin());
     }
 
     public function update(User $user, User $model): bool

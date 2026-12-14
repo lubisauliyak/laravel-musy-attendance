@@ -51,7 +51,12 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_active && $this->isAdmin();
+        return $this->is_active && ($this->isAdmin() || $this->isSuperadmin());
+    }
+
+    public function isSuperadmin(): bool
+    {
+        return $this->role === UserRole::Superadmin;
     }
 
     public function isAdmin(): bool

@@ -10,7 +10,9 @@ use App\Models\MeetingAgenda;
 use App\Models\MeetingParticipant;
 use App\Models\Participant;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -19,6 +21,43 @@ class MeetingService
     public function __construct(
         private readonly AuditLogger $auditLogger,
     ) {}
+
+    /**
+     * Cari pertemuan lain di grup yang sama yang waktunya beririsan.
+     *
+     * @return Collection<int, Meeting>
+     */
+    public function findScheduleConflicts(
+        int $groupId,
+        CarbonInterface $startsAt,
+        ?CarbonInterface $endsAt = null,
+        ?int $ignoreMeetingId = null,
+    ): Collection {
+        $targetStart = $startsAt->toImmutable();
+        $targetEnd = ($endsAt ?? $targetStart->addHours(2))->toImmutable();
+
+        if ($targetEnd->lessThanOrEqualTo($targetStart)) {
+            $targetEnd = $targetStart->addHours(2);
+        }
+
+        return Meeting::query()
+            ->where('group_id', $groupId)
+            ->where('starts_at', '<', $targetEnd->format('Y-m-d H:i:s'))
+            ->when($ignoreMeetingId !== null, fn ($q) => $q->whereKeyNot($ignoreMeetingId))
+            ->orderBy('starts_at')
+            ->get()
+            ->filter(function (Meeting $other) use ($targetStart): bool {
+                $otherStart = $other->starts_at?->toImmutable();
+                if ($otherStart === null) {
+                    return false;
+                }
+
+                $otherEnd = $other->ends_at?->toImmutable() ?? $otherStart->addHours(2);
+
+                return $otherEnd->greaterThan($targetStart);
+            })
+            ->values();
+    }
 
     /**
      * Preview active and excluded inactive participant counts before publishing.

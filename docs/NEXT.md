@@ -48,7 +48,7 @@ Urutan pengerjaan yang disarankan (item bawah boleh mulai setelah item atas stab
 | 2.2 | **Resolusi konflik multi-scanner** | 2.1 | Pakai `audit_logs` (action baru). |
 | 2.3 | **QR Auth Link scanner** | 2.1 | `scanner_sessions` |
 | 2.4 | **Lampiran notulensi** | P1 stabil | `meeting_attachments` |
-| 2.5 | **Kalender pertemuan bulanan** | P1 stabil | Tidak ada |
+| 2.5 | **Kalender pertemuan bulanan** | P1 stabil | Kolom `is_calendar_public` & `calendar_preview_password` di `groups` |
 | 2.6 | **Cek bentrok jadwal** | P1 stabil | Tidak ada |
 | 2.7 | **Auto-refresh layar presensi** | 2.1 | Tidak ada |
 | 2.8 | **Rekap tahunan dan tren** | P1 stabil | Tidak ada (memakai `meeting_participants.level`) |
@@ -106,8 +106,10 @@ Aturan konflik P2 memakai `scanned_at` (jam perangkat). Jam perangkat bisa salah
 
 ### 2.5 Kalender pertemuan bulanan
 
-- Tampilan bulan: pertemuan `closed` dan `published`/`draft` dibedakan dengan jelas.
-- Klik tanggal membuka detail pertemuan.
+- Halaman native `/calendar/{group:uid}` (tampilan bulan desktop + agenda list mobile), plus pintasan menu dari panel admin.
+- Pertemuan `closed`, `published`, dan `draft` dibedakan dengan jelas.
+- Akses login (`auth`): melihat `draft`/`published`/`closed` grup sendiri + turunan, plus `published` grup induk; klik event membuka detail `ViewMeeting`.
+- Preview tanpa login (dapat di-toggle on/off di Tab `Pengaturan Grup`): preview jadwal dasar `published`/`closed`, dan preview lengkap (notulensi + unduh lampiran) jika memasukkan `calendar_preview_password`.
 
 ### 2.6 Cek bentrok jadwal
 

@@ -12,9 +12,9 @@ class AuthenticationAndRoleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_root_redirects_to_login(): void
+    public function test_root_displays_landing_page(): void
     {
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/')->assertOk()->assertSee('Musy');
     }
 
     public function test_admin_can_login_and_access_admin_panel(): void

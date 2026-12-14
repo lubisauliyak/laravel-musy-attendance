@@ -1,0 +1,483 @@
+<!DOCTYPE html><html lang="id" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Musy — Sistem Presensi &amp; Notulensi Musyawarah</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="863ffc85c7f6515a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#047857',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#065F46',
+        'primary-accent': '#059669',
+        'primary-container': '#ECFDF5',
+        'on-primary-container': '#065F46',
+        'primary-tint': '#D1FAE5',
+        'primary-border': '#A7F3D0',
+        'canvas': '#F8FAFC',
+        'on-canvas': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-muted': '#F1F5F9',
+        'on-surface-muted': '#334155',
+        'on-surface-secondary': '#475569',
+        'on-surface-subtle': '#64748B',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'warning-soft': '#FFFBEB',
+        'warning-border': '#FDE68A',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+        'error-soft': '#FEF2F2',
+        'error-border': '#FECACA',
+        'info-container': '#F0F9FF',
+        'on-info-container': '#075985',
+        'info-border': '#BAE6FD',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '64px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- A. Navbar -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <!-- Brand Logo -->
+        <a href="#" class="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent rounded">
+          <span class="w-9 h-9 rounded bg-primary-container border border-primary-border flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_2</span>
+          </span>
+          <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Musy</span>
+        </a>
+
+        <!-- Desktop Navigation (3 links) -->
+        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-8">
+          <a href="#fitur" class="font-label text-label-lg text-on-surface-secondary hover:text-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Fitur</span>
+          </a>
+          <a href="#alur" class="font-label text-label-lg text-on-surface-secondary hover:text-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Alur Kerja</span>
+          </a>
+          <a href="#cakupan" class="font-label text-label-lg text-on-surface-secondary hover:text-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Tentang</span>
+          </a>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2">
+          <!-- COMPONENT: button-primary -->
+          <a href="/login" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-11 px-4 sm:px-5 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Masuk</span>
+          </a>
+
+          <!-- Mobile Menu Toggle -->
+          <!-- COMPONENT: button-icon -->
+          <button id="mobile-menu-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-expanded="false" aria-controls="mobile-nav-panel" aria-label="Buka menu navigasi" class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded bg-surface border border-outline text-on-surface-muted hover:bg-canvas transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <nav id="mobile-nav-panel" aria-label="Navigasi mobile" hidden class="md:hidden bg-surface border-t border-outline px-4 py-3 flex flex-col gap-1">
+        <a href="#fitur" class="min-h-11 px-3 flex items-center rounded font-label text-label-lg text-on-surface-secondary hover:bg-canvas hover:text-primary">
+          <span data-design-text-token="label-lg">Fitur</span>
+        </a>
+        <a href="#alur" class="min-h-11 px-3 flex items-center rounded font-label text-label-lg text-on-surface-secondary hover:bg-canvas hover:text-primary">
+          <span data-design-text-token="label-lg">Alur Kerja</span>
+        </a>
+        <a href="#cakupan" class="min-h-11 px-3 flex items-center rounded font-label text-label-lg text-on-surface-secondary hover:bg-canvas hover:text-primary">
+          <span data-design-text-token="label-lg">Tentang</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- B. Hero Section -->
+      <section class="bg-surface border-b border-outline">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Hero Copy (Left) -->
+          <div class="lg:col-span-6 flex flex-col items-start gap-5">
+            <!-- COMPONENT: badge-hero -->
+            <span data-component-id="badge-hero" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container border border-primary-border text-on-primary-container font-label text-label-md">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">verified</span>
+              <span data-design-text-token="label-md">Presensi &amp; Notulensi Musyawarah</span>
+            </span>
+
+            <!-- COMPONENT: typography-display -->
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile sm:text-display-lg text-on-surface text-balance">
+              Catat kehadiran dan notulensi musyawarah tanpa antre dan salah data.
+            </h1>
+
+            <!-- COMPONENT: typography-body -->
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-secondary max-w-prose text-pretty">
+              Dirancang untuk musyawarah berskala puluhan hingga ratusan peserta di tingkat daerah, desa, dan kelompok. Scan QR cepat, tetap aman saat sinyal putus, dan rekap langsung siap cetak.
+            </p>
+
+            <!-- Hero CTAs -->
+            <div class="flex flex-wrap items-center gap-3 pt-1 w-full sm:w-auto">
+              <!-- COMPONENT: button-primary -->
+              <a href="/login" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent focus-visible:ring-offset-2 w-full sm:w-auto">
+                <span data-design-text-token="label-lg">Masuk ke Sistem</span>
+              </a>
+
+              <!-- COMPONENT: button-secondary -->
+              <a href="#alur" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-11 px-5 py-2.5 rounded bg-surface border border-outline-strong text-on-surface-muted hover:bg-canvas font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent focus-visible:ring-offset-2 w-full sm:w-auto">
+                <span data-design-text-token="label-lg">Lihat Alur Kerja</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Real UI Preview Mockup (Right on Desktop / Bottom on Mobile) -->
+          <div class="lg:col-span-6 flex flex-col gap-4">
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-md p-5 sm:p-6 shadow-sm flex flex-col gap-5" aria-label="Pratinjau Daftar Hadir Live Musy">
+              <header class="flex items-start justify-between gap-3 border-b border-outline pb-4">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Daftar Hadir Live</span>
+                  <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Musyawarah Daerah Rutin</h2>
+                  <p class="font-label text-label-md text-on-surface-secondary tabular-nums" data-design-text-token="label-md">Daerah Selatan 1 · Aula Masjid Agung · 19:30 WIB</p>
+                </div>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full bg-primary-tint text-on-primary-container font-label text-label-md">
+                  <span data-design-text-token="label-md">Published</span>
+                </span>
+              </header>
+
+              <!-- 4 Metric Summary Cards (Total 120, Hadir 98, Izin 12, Belum tercatat 10) -->
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-canvas border border-outline rounded p-3 flex flex-col gap-1">
+                  <span class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Total</span>
+                  <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">120</span>
+                </div>
+
+                <div class="bg-primary-container border border-primary-border rounded p-3 flex flex-col gap-1">
+                  <span class="font-label text-label-md text-on-primary-container" data-design-text-token="label-md">Hadir</span>
+                  <span class="font-headline text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">98</span>
+                </div>
+
+                <div class="bg-warning-soft border border-warning-border rounded p-3 flex flex-col gap-1">
+                  <span class="font-label text-label-md text-on-warning-container" data-design-text-token="label-md">Izin</span>
+                  <span class="font-headline text-headline-lg text-on-warning-container tabular-nums" data-design-text-token="headline-lg">12</span>
+                </div>
+
+                <div class="bg-surface-muted border border-outline rounded p-3 flex flex-col gap-1">
+                  <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Belum tercatat</span>
+                  <span class="font-headline text-headline-lg text-on-surface-muted tabular-nums" data-design-text-token="headline-lg">10</span>
+                </div>
+              </div>
+
+              <!-- 1 Scan QR Berhasil Status Card -->
+              <div class="bg-primary-container border border-primary-border rounded p-4 flex items-start gap-3">
+                <span class="w-9 h-9 rounded bg-surface border border-primary-border flex items-center justify-center text-primary shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+                </span>
+                <div class="flex-1 min-w-0 flex flex-col gap-1">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-label text-label-lg text-on-primary-container" data-design-text-token="label-lg">Scan QR Berhasil</span>
+                    <span class="font-label text-label-md text-on-primary-container tabular-nums" data-design-text-token="label-md">19:24 WIB</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                    <span class="font-semibold">H. Abdullah</span> — Pengurus Daerah · Daerah Selatan 1
+                  </p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- C. Seksi Fitur Utama (#fitur) — Grid 2x2 Desktop / 1 Kolom Mobile -->
+      <section id="fitur" class="py-14 sm:py-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
+          <div class="flex flex-col gap-2 max-w-2xl">
+            <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Fitur Utama</h2>
+            <p class="font-body text-body-md text-on-surface-secondary" data-design-text-token="body-md">
+              Dirancang agar pencatatan kehadiran dan pengelolaan arsip rapat berjalan tertib di lapangan.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <!-- Fitur 1 -->
+            <!-- COMPONENT: card-outlined -->
+            <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-outline rounded-md p-6 flex flex-col gap-3">
+              <div class="w-10 h-10 rounded bg-primary-container border border-primary-border flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_scanner</span>
+              </div>
+              <header>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Scan QR &amp; Pencarian Manual</h3>
+              </header>
+              <div>
+                <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">
+                  Catat kehadiran lewat kamera HP atau cari nama peserta berdasarkan grup dan dapukan. Mendukung catatan utusan jika peserta berhalangan dan diwakilkan.
+                </p>
+              </div>
+            </article>
+
+            <!-- Fitur 2 -->
+            <!-- COMPONENT: card-outlined -->
+            <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-outline rounded-md p-6 flex flex-col gap-3">
+              <div class="w-10 h-10 rounded bg-primary-container border border-primary-border flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cloud_off</span>
+              </div>
+              <header>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Tetap Jalan Saat Sinyal Putus</h3>
+              </header>
+              <div>
+                <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">
+                  Petugas bisa mengunduh daftar peserta sebelum acara dimulai. Data scan tetap tersimpan aman di perangkat dan otomatis disinkronkan saat koneksi kembali stabil.
+                </p>
+              </div>
+            </article>
+
+            <!-- Fitur 3 -->
+            <!-- COMPONENT: card-outlined -->
+            <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-outline rounded-md p-6 flex flex-col gap-3">
+              <div class="w-10 h-10 rounded bg-primary-container border border-primary-border flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+              </div>
+              <header>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Daftar Hadir Live &amp; Siap Cetak</h3>
+              </header>
+              <div>
+                <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">
+                  Pantau jumlah Hadir, Izin, dan Belum Tercatat secara langsung selama musyawarah berlangsung, lengkap dengan filter grup, dapukan, dan mode cetak bersih.
+                </p>
+              </div>
+            </article>
+
+            <!-- Fitur 4 -->
+            <!-- COMPONENT: card-outlined -->
+            <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-outline rounded-md p-6 flex flex-col gap-3">
+              <div class="w-10 h-10 rounded bg-primary-container border border-primary-border flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+              </div>
+              <header>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Kalender Grup &amp; Arsip Notulensi</h3>
+              </header>
+              <div>
+                <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">
+                  Setiap grup memiliki tautan kalender bulanan tersendiri. Jadwal dapat dibuka umum, sementara notulensi dan file lampiran dapat dikunci dengan password grup.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- D. Seksi Alur Kerja (#alur) — 4 Langkah Bernomor -->
+      <section id="alur" class="py-14 sm:py-16 bg-surface border-y border-outline">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-8">
+          <div class="flex flex-col gap-2 max-w-2xl">
+            <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Alur dari persiapan sampai rekap</h2>
+          </div>
+
+          <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+            <!-- Langkah 1 -->
+            <li class="h-full bg-canvas border border-outline rounded-md p-5 flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary-container border border-primary-border text-on-primary-container font-label text-label-lg tabular-nums shrink-0">
+                  <span data-design-text-token="label-lg">1</span>
+                </span>
+                <span class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Persiapan</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Buat Pertemuan &amp; Tentukan Peserta</h3>
+              <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">
+                Admin mengatur jadwal, grup peserta, dan menerbitkan pertemuan agar siap dipindai.
+              </p>
+            </li>
+
+            <!-- Langkah 2 -->
+            <li class="h-full bg-canvas border border-outline rounded-md p-5 flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary-container border border-primary-border text-on-primary-container font-label text-label-lg tabular-nums shrink-0">
+                  <span data-design-text-token="label-lg">2</span>
+                </span>
+                <span class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Registrasi</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Scan QR di Pintu Masuk</h3>
+              <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">
+                Petugas membuka layar scanner dari HP/tablet, memindai kartu QR peserta, atau mencatat izin dan utusan.
+              </p>
+            </li>
+
+            <!-- Langkah 3 -->
+            <li class="h-full bg-canvas border border-outline rounded-md p-5 flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary-container border border-primary-border text-on-primary-container font-label text-label-lg tabular-nums shrink-0">
+                  <span data-design-text-token="label-lg">3</span>
+                </span>
+                <span class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Pemantauan</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface text-balance" data-design-text-token="title-md">Pantau Kehadiran Secara Live</h3>
+              <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">
+                Pimpinan rapat dan panitia memantau persentase kehadiran serta komposisi dapukan langsung dari layar monitor.
+              </p>
+            </li>
+
+            <!-- Langkah 4 -->
+            <li class="h-full bg-canvas border border-outline rounded-md p-5 flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary-container border border-primary-border text-on-primary-container font-label text-label-lg tabular-nums shrink-0">
+                  <span data-design-text-token="label-lg">4</span>
+                </span>
+                <span class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Arsip</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Tutup Rapat &amp; Bagikan Notulensi</h3>
+              <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">
+                Setelah selesai, status peserta yang belum hadir otomatis tercatat, notulensi diisi, dan arsipnya tampil di kalender grup.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- E. Seksi Cakupan & CTA Penutup (#cakupan) -->
+      <section id="cakupan" class="py-14 sm:py-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline rounded-md p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="flex flex-col gap-2 max-w-2xl">
+              <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+                Terstruktur untuk tingkat daerah, desa, hingga kelompok.
+              </h2>
+              <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">
+                Hak akses setiap pengurus dan petugas presensi dibatasi sesuai lingkup grupnya masing-masing agar data tetap tertib.
+              </p>
+            </div>
+            <footer class="shrink-0">
+              <!-- COMPONENT: button-with-icon -->
+              <a href="/login" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent focus-visible:ring-offset-2 w-full sm:w-auto">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+                <span data-design-text-token="label-lg">Masuk Sebagai Admin / Petugas</span>
+              </a>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- F. Footer -->
+    <footer class="bg-surface border-t border-outline">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <p class="font-body text-body-md text-on-surface-secondary" data-design-text-token="body-md">
+          Musy — Sistem Presensi &amp; Notulensi Musyawarah
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="font-body text-body-md text-on-surface-subtle" data-design-text-token="body-md">
+            Akses internal pengurus dan petugas presensi.
+          </span>
+          <a href="/login" class="font-label text-label-lg text-primary hover:text-primary-hover transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Masuk</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('mobile-menu-toggle');
+      var panel = document.getElementById('mobile-nav-panel');
+      if (!toggle || !panel) return;
+      toggle.addEventListener('click', function () {
+        var isHidden = panel.hasAttribute('hidden');
+        if (isHidden) {
+          panel.removeAttribute('hidden');
+          toggle.setAttribute('aria-expanded', 'true');
+        } else {
+          panel.setAttribute('hidden', '');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+      var links = panel.querySelectorAll('a');
+      for (var i = 0; i < links.length; i++) {
+        links[i].addEventListener('click', function () {
+          panel.setAttribute('hidden', '');
+          toggle.setAttribute('aria-expanded', 'false');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

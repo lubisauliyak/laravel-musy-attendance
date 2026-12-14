@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilih Pertemuan — Scanner | Musy</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config" data-stitch-original-src="863ffc85c7f6515a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#047857',
+                        'on-primary': '#FFFFFF',
+                        'primary-hover': '#065F46',
+                        'primary-accent': '#059669',
+                        'primary-container': '#ECFDF5',
+                        'on-primary-container': '#065F46',
+                        'primary-tint': '#D1FAE5',
+                        'primary-border': '#A7F3D0',
+                        'canvas': '#F8FAFC',
+                        'on-canvas': '#0F172A',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#0F172A',
+                        'surface-muted': '#F1F5F9',
+                        'on-surface-muted': '#334155',
+                        'on-surface-secondary': '#475569',
+                        'on-surface-subtle': '#64748B',
+                        'outline': '#E2E8F0',
+                        'outline-strong': '#CBD5E1',
+                        'warning': '#B45309',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF3C7',
+                        'on-warning-container': '#92400E',
+                        'warning-soft': '#FFFBEB',
+                        'warning-border': '#FDE68A',
+                        'error': '#B91C1C',
+                        'on-error': '#FFFFFF',
+                        'error-container': '#FEE2E2',
+                        'on-error-container': '#991B1B',
+                        'error-soft': '#FEF2F2',
+                        'error-border': '#FECACA',
+                        'info-container': '#F0F9FF',
+                        'on-info-container': '#075985',
+                        'info-border': '#BAE6FD',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section-sm': '48px',
+                        'section-lg': '64px',
+                    },
+                    fontFamily: {
+                        'display': ['"Instrument Sans"', 'sans-serif'],
+                        'headline': ['"Instrument Sans"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+                        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+                        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '150ms',
+                        'surface-enter': '200ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined,
+        .material-symbols-rounded,
+        .material-symbols-sharp,
+        .material-icons {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body class="bg-canvas text-on-surface font-body antialiased">
+    <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+        <!-- A. Header -->
+        <header class="bg-surface border-b border-outline">
+            <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+                <!-- Left: App Name + Petugas -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                        class="w-9 h-9 rounded bg-primary-container border border-primary-border flex items-center justify-center text-primary shrink-0">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_scanner</span>
+                    </span>
+                    <div class="min-w-0 flex flex-col">
+                        <span class="font-headline text-headline-md text-on-surface leading-tight"
+                            data-design-text-token="headline-md">Musy</span>
+                        <span class="font-label text-label-md text-on-surface-secondary truncate"
+                            data-design-text-token="label-md">Ahmad Fauzi</span>
+                    </div>
+                </div>
+
+                <!-- Right: Keluar -->
+                <!-- COMPONENT: button-secondary -->
+                <button data-component-id="button-secondary" data-component-type="button"
+                    data-component-variant="secondary" type="button"
+                    class="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded bg-surface border border-outline-strong text-on-surface-muted hover:bg-canvas font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                    <span data-design-text-token="label-lg">Keluar</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- B. Daftar Pertemuan -->
+        <main class="flex-1 w-full max-w-xl mx-auto px-4 py-5 flex flex-col gap-4">
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                Pilih Pertemuan
+            </h1>
+
+            <section aria-label="Daftar pertemuan aktif" class="flex flex-col gap-3">
+                <!-- Kartu Pertemuan 1 -->
+                <!-- COMPONENT: card-action -->
+                <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+                    class="bg-surface border border-outline rounded-md p-4 flex flex-col gap-3.5">
+                    <div class="flex flex-col gap-1.5">
+                        <h2 class="font-title text-title-md text-on-surface text-balance"
+                            data-design-text-token="title-md">
+                            Musyawarah Daerah Bulan Desember
+                        </h2>
+                        <p class="font-body text-body-md text-on-surface-secondary tabular-nums"
+                            data-design-text-token="body-md">
+                            Daerah Selatan 1 · 14 Des 2026 19:30 WIB · 145 peserta
+                        </p>
+                    </div>
+                    <footer>
+                        <!-- COMPONENT: button-primary -->
+                        <a href="/scan/musyawarah-daerah-desember" data-component-id="button-primary"
+                            data-component-type="button" data-component-variant="primary"
+                            class="w-full inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent focus-visible:ring-offset-2">
+                            <span class="material-symbols-outlined text-[18px]"
+                                aria-hidden="true">qr_code_scanner</span>
+                            <span data-design-text-token="label-lg">Presensi</span>
+                        </a>
+                    </footer>
+                </article>
+
+                <!-- Kartu Pertemuan 2 -->
+                <!-- COMPONENT: card-action -->
+                <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+                    class="bg-surface border border-outline rounded-md p-4 flex flex-col gap-3.5">
+                    <div class="flex flex-col gap-1.5">
+                        <h2 class="font-title text-title-md text-on-surface text-balance"
+                            data-design-text-token="title-md">
+                            Rapat Koordinasi Desa Sukamaju
+                        </h2>
+                        <p class="font-body text-body-md text-on-surface-secondary tabular-nums"
+                            data-design-text-token="body-md">
+                            Desa Sukamaju · 20 Des 2026 19:30 WIB · 64 peserta
+                        </p>
+                    </div>
+                    <footer>
+                        <!-- COMPONENT: button-primary -->
+                        <a href="/scan/koordinasi-desa-sukamaju" data-component-id="button-primary"
+                            data-component-type="button" data-component-variant="primary"
+                            class="w-full inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent focus-visible:ring-offset-2">
+                            <span class="material-symbols-outlined text-[18px]"
+                                aria-hidden="true">qr_code_scanner</span>
+                            <span data-design-text-token="label-lg">Presensi</span>
+                        </a>
+                    </footer>
+                </article>
+
+                <!-- Kartu Pertemuan 3 -->
+                <!-- COMPONENT: card-action -->
+                <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+                    class="bg-surface border border-outline rounded-md p-4 flex flex-col gap-3.5">
+                    <div class="flex flex-col gap-1.5">
+                        <h2 class="font-title text-title-md text-on-surface text-balance"
+                            data-design-text-token="title-md">
+                            Musyawarah Kelompok Melati
+                        </h2>
+                        <p class="font-body text-body-md text-on-surface-secondary tabular-nums"
+                            data-design-text-token="body-md">
+                            Kelompok Melati · 22 Des 2026 20:00 WIB · 38 peserta
+                        </p>
+                    </div>
+                    <footer>
+                        <!-- COMPONENT: button-primary -->
+                        <a href="/scan/musyawarah-kelompok-melati" data-component-id="button-primary"
+                            data-component-type="button" data-component-variant="primary"
+                            class="w-full inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent focus-visible:ring-offset-2">
+                            <span class="material-symbols-outlined text-[18px]"
+                                aria-hidden="true">qr_code_scanner</span>
+                            <span data-design-text-token="label-lg">Presensi</span>
+                        </a>
+                    </footer>
+                </article>
+            </section>
+        </main>
+
+    </div>
+
+
+</body>
+
+</html>

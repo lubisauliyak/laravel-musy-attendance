@@ -10,25 +10,39 @@ class MeetingPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_active && $user->isAdmin();
+        return $user->is_active && ($user->isAdmin() || $user->isSuperadmin());
     }
 
     public function view(User $user, Meeting $meeting): bool
     {
-        return $user->is_active
-            && in_array((int) $meeting->group_id, $user->accessibleGroupIds(), true)
+        if (! $user->is_active) {
+            return false;
+        }
+
+        if ($user->isSuperadmin()) {
+            return true;
+        }
+
+        return in_array((int) $meeting->group_id, $user->accessibleGroupIds(), true)
             && ($user->isAdmin() || $user->isScanner());
     }
 
     public function create(User $user): bool
     {
-        return $user->is_active && $user->isAdmin();
+        return $user->is_active && ($user->isAdmin() || $user->isSuperadmin());
     }
 
     public function update(User $user, Meeting $meeting): bool
     {
-        return $user->is_active
-            && $user->isAdmin()
+        if (! $user->is_active) {
+            return false;
+        }
+
+        if ($user->isSuperadmin()) {
+            return true;
+        }
+
+        return $user->isAdmin()
             && in_array((int) $meeting->group_id, $user->accessibleGroupIds(), true);
     }
 

@@ -100,4 +100,14 @@ class Meeting extends Model
     {
         return $this->hasMany(AuditLog::class);
     }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(MeetingAttachment::class);
+    }
+
+    public function scannerSessions(): HasMany
+    {
+        return $this->hasMany(ScannerSession::class);
+    }
 }

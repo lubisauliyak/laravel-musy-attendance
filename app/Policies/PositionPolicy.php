@@ -10,27 +10,48 @@ class PositionPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_active && $user->isAdmin();
+        return $user->is_active && ($user->isAdmin() || $user->isSuperadmin());
     }
 
     public function view(User $user, Position $position): bool
     {
-        return $user->is_active
-            && $user->isAdmin()
+        if (! $user->is_active) {
+            return false;
+        }
+
+        if ($user->isSuperadmin()) {
+            return true;
+        }
+
+        return $user->isAdmin()
             && in_array((int) $position->group_id, $user->accessibleGroupIds(), true);
     }
 
     public function create(User $user): bool
     {
-        return $user->is_active
-            && $user->isAdmin()
+        if (! $user->is_active) {
+            return false;
+        }
+
+        if ($user->isSuperadmin()) {
+            return true;
+        }
+
+        return $user->isAdmin()
             && $user->group?->level === GroupLevel::Daerah;
     }
 
     public function update(User $user, Position $position): bool
     {
-        return $this->create($user)
-            && in_array((int) $position->group_id, $user->accessibleGroupIds(), true);
+        if (! $this->create($user)) {
+            return false;
+        }
+
+        if ($user->isSuperadmin()) {
+            return true;
+        }
+
+        return in_array((int) $position->group_id, $user->accessibleGroupIds(), true);
     }
 
     public function delete(User $user, Position $position): bool

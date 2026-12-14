@@ -216,6 +216,8 @@ erDiagram
 
 **[P4] Fitur "mewakili" terstruktur:** akan menambah kolom baru di `attendances` (misalnya `represented_participant_id`, FK ke `meeting_participants`). Kolom `represented_by` dari P1 tetap berupa teks bebas dan tidak berubah artinya.
 
+**[P2] Perluasan `groups` (Kalender & Preview Publik):** menambah kolom `is_calendar_public` (`boolean`, default `true`) dan `calendar_preview_password` (`varchar(255)`, nullable, hash password) pada tabel `groups`.
+
 **[P2] Perluasan `audit_logs`:** tidak perlu kolom baru. Konflik offline dan sesi scanner cukup memakai nilai `action` baru dan isi `meta`.
 
 ---

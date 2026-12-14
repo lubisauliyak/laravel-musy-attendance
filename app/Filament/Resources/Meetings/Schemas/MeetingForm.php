@@ -5,7 +5,10 @@ namespace App\Filament\Resources\Meetings\Schemas;
 use App\Enums\MeetingStatus;
 use App\Models\Meeting;
 use App\Models\MeetingType;
+use App\Services\MeetingService;
+use Carbon\CarbonImmutable;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -16,6 +19,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\HtmlString;
 
 class MeetingForm
 {
@@ -44,6 +48,7 @@ class MeetingForm
                             )
                             ->searchable()
                             ->preload()
+                            ->live()
                             ->disabled(fn (?Meeting $record): bool => $record !== null && $record->status !== MeetingStatus::Draft)
                             ->required(),
                         Select::make('meeting_type_id')
@@ -80,12 +85,50 @@ class MeetingForm
                         DateTimePicker::make('starts_at')
                             ->label('Waktu Mulai')
                             ->timezone('Asia/Jakarta')
+                            ->live()
                             ->required()
                             ->disabled(fn (?Meeting $record): bool => $record?->status === MeetingStatus::Closed),
                         DateTimePicker::make('ends_at')
                             ->label('Waktu Selesai')
                             ->timezone('Asia/Jakarta')
+                            ->live()
                             ->disabled(fn (?Meeting $record): bool => $record?->status === MeetingStatus::Closed),
+                        Placeholder::make('schedule_conflict_warning')
+                            ->label('')
+                            ->columnSpanFull()
+                            ->visible(function (Get $get, ?Meeting $record): bool {
+                                $groupId = $get('group_id');
+                                $startsAt = $get('starts_at');
+
+                                if (blank($groupId) || blank($startsAt)) {
+                                    return false;
+                                }
+
+                                $start = CarbonImmutable::parse($startsAt, 'Asia/Jakarta');
+                                $end = filled($get('ends_at')) ? CarbonImmutable::parse($get('ends_at'), 'Asia/Jakarta') : null;
+
+                                return app(MeetingService::class)
+                                    ->findScheduleConflicts((int) $groupId, $start, $end, $record?->id)
+                                    ->isNotEmpty();
+                            })
+                            ->content(function (Get $get, ?Meeting $record): HtmlString {
+                                $start = CarbonImmutable::parse($get('starts_at'), 'Asia/Jakarta');
+                                $end = filled($get('ends_at')) ? CarbonImmutable::parse($get('ends_at'), 'Asia/Jakarta') : null;
+
+                                $conflicts = app(MeetingService::class)
+                                    ->findScheduleConflicts((int) $get('group_id'), $start, $end, $record?->id);
+
+                                $items = $conflicts
+                                    ->map(fn (Meeting $m): string => '<li>'.e($m->title).' ('.e($m->starts_at?->timezone('Asia/Jakarta')->format('d M Y H:i') ?? '-').')</li>')
+                                    ->implode('');
+
+                                return new HtmlString(
+                                    '<div class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200">'
+                                    .'<strong>Peringatan Bentrok Jadwal:</strong> Terdapat pertemuan lain di grup yang sama pada waktu beririsan (Anda tetap dapat menyimpan):'
+                                    .'<ul class="mt-1 list-disc pl-5">'.$items.'</ul>'
+                                    .'</div>'
+                                );
+                            }),
                     ])
                     ->columns(2),
                 Section::make('Agenda')

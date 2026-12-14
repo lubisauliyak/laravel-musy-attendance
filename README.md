@@ -6,9 +6,11 @@ Sistem presensi dan notulensi musyawarah berbasis QR code.
 
 Musy membantu pencatatan kehadiran musyawarah secara cepat (scan QR atau pencarian manual), pemantauan Daftar Hadir Live, pengelolaan agenda dan notulensi teks polos, serta rekap kehadiran (`Hadir`, `Izin`, `Tidak hadir`).
 
+- **Landing Page (`/`)**: Halaman informasi utama Musy dan pintu masuk menuju panel admin/petugas (`/login`).
 - **Panel Admin (`/admin`)**: Filament v5 (data master, QR polos, Jenis Musy, pertemuan, snapshot, penutupan, notulensi, koreksi pasca-tutup, dan log pertemuan).
-- **Layar Presensi (`/scan`)**: Blade + Alpine.js + `html5-qrcode` + PWA (aset lokal via Vite + Tailwind v4, pemantauan koneksi `/api/ping`).
-- **Daftar Hadir Live (`/meetings/{meeting:uid}/live`)**: Ringkasan dan tabel kehadiran dengan tampilan cetak browser.
+- **Kalender Musyawarah (`/calendar/{group:uid}`)**: Kalender bulanan per grup (grid desktop & agenda list mobile) dengan mode preview dasar dan proteksi password untuk notulensi/lampiran.
+- **Layar Presensi (`/scan`)**: Blade + Alpine.js + `html5-qrcode` + PWA (aset lokal via Vite + Tailwind v4, pemantauan koneksi `/api/ping`, antrean offline).
+- **Daftar Hadir Live (`/meetings/{meeting:uid}/live`)**: Ringkasan dan tabel kehadiran *real-time* (auto-refresh 75 detik) dengan tampilan cetak browser.
 
 ## Tech Stack
 
@@ -55,3 +57,5 @@ vendor/bin/pint --test
 - [NEXT](docs/NEXT.md) — Backlog Phase 2–4, log keputusan, dan daftar pantau
 - [Todolist Phase 1](docs/TODOLIST-1/TODOLIST-1-1.md) — Checklist implementasi Phase 1 (`1-1` s.d. `1-8`)
 - [REV-1](docs/REV-1/TODOLIST.md) — Rencana perbaikan terintegrasi pasca-deploy Phase 1
+- [DESIGN](docs/DESIGN.md) — Panduan desain UI/UX halaman non-Filament (Emerald + Slate, tipografi, komponen)
+- [CONTENT](docs/CONTENT.md) — Inventaris konten, struktur, dan data contoh halaman non-Filament

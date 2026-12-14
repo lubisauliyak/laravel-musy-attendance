@@ -71,7 +71,12 @@ Agar implementasi aman dan bisa di-deploy bertahap tanpa mengganggu musyawarah y
 - **FR-2.4.4:** Unggah dan hapus lampiran dicatat ke `audit_logs`.
 
 ### 3.5 P2-2.5 & P2-2.6 — Kalender Bulanan & Cek Bentrok Jadwal
-- **FR-2.5.1:** Halaman/widget kalender pertemuan bulanan di panel admin yang membedakan warna status (`Draft`, `Published`, `Closed` mengikuti `MeetingStatus::getColor()`). Klik event membuka `ViewMeeting` (`uid`).
+- **FR-2.5.1 (Kalender Native & Scope URL):** Halaman kalender pertemuan bulanan dibangun sebagai halaman Blade native (Tailwind + Alpine, desktop *month grid* + mobile *agenda list*) di `/calendar/{group:uid}` (dengan pintasan menu dari panel admin) yang membedakan warna status (`Draft`, `Published`, `Closed` mengikuti `MeetingStatus::getColor()`).
+- **FR-2.5.2 (Aturan Akses & Preview Berpassword):**
+  - **Mode Terautentikasi (`auth`):** User yang berhak pada `GroupScope` grup dapat melihat `Draft`, `Published`, dan `Closed` untuk grup tersebut dan turunannya (`children`), serta melihat pertemuan **`Published` saja** dari grup induk (`parent`) sebagai referensi read-only. Klik pertemuan milik grup dalam `GroupScope` mengarahkan ke `ViewMeeting` (`/admin/meetings/{uid}`).
+  - **Mode Preview Tanpa Login:** Jika `groups.is_calendar_public` aktif (`true`), URL `/calendar/{group:uid}` dapat diakses tanpa login hanya untuk preview jadwal dasar (`Published` & `Closed` grup tersebut + turunannya, serta `Published` induknya; tanpa `Draft`, notulensi, lampiran, atau data peserta).
+  - **Preview Lengkap Berpassword (`?k=` atau Popup):** Admin dapat mengatur `calendar_preview_password` (di-hash) dan toggle `is_calendar_public` pada Tab `Pengaturan Grup` (tab paling akhir di `ViewGroup`), serta menyalin Link Dasar (`/calendar/{uid}`) maupun Link Lengkap (`/calendar/{uid}?k=...` berisi token HMAC dari password). Pengunjung tanpa login yang membuka link dengan `?k=` valid atau memasukkan password pada popup (opsional/dapat ditutup) memperoleh akses sementara (berbasis session, dibatasi *rate limit*) untuk melihat **notulensi** dan **mengunduh lampiran** milik grup tersebut & turunannya (tidak membuka notulensi/lampiran grup induk). Jika `?k=` tidak sesuai atau belum terbuka, sistem tetap menampilkan Basic Preview dengan *placeholder* blur (data asli tidak dikirim ke DOM).
+  - **Proteksi URL Preview:** Halaman kalender menyertakan `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer`, dan *rate limiting* (`throttle`).
 - **FR-2.6.1:** Saat membuat/mengubah `Meeting`, sistem mengecek irisan waktu (`starts_at`–`ends_at`) dengan pertemuan lain di `group_id` yang sama. Jika bentrok, tampilkan **peringatan (warning)** yang tetap dapat dilewati admin (bukan hard block).
 
 ### 3.6 P2-2.1 — Mode Offline & Idempotensi Riwayat (`attendance_actions`)
@@ -141,6 +146,10 @@ erDiagram
         timestamp updated_at
     }
 ```
+
+**Penambahan Kolom pada Tabel `groups` (P2-2.5):**
+- `is_calendar_public` (`boolean`, default `true`) — toggle on/off akses preview kalender tanpa login.
+- `calendar_preview_password` (`varchar(255)`, nullable) — hash password untuk membuka preview lengkap (notulensi & unduh lampiran) tanpa login admin.
 
 ---
 

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Hadir Live — Musyawarah Daerah Bulan Desember | Musy</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config" data-stitch-original-src="863ffc85c7f6515a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#047857',
+                        'on-primary': '#FFFFFF',
+                        'primary-hover': '#065F46',
+                        'primary-accent': '#059669',
+                        'primary-container': '#ECFDF5',
+                        'on-primary-container': '#065F46',
+                        'primary-tint': '#D1FAE5',
+                        'primary-border': '#A7F3D0',
+                        'canvas': '#F8FAFC',
+                        'on-canvas': '#0F172A',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#0F172A',
+                        'surface-muted': '#F1F5F9',
+                        'on-surface-muted': '#334155',
+                        'on-surface-secondary': '#475569',
+                        'on-surface-subtle': '#64748B',
+                        'outline': '#E2E8F0',
+                        'outline-strong': '#CBD5E1',
+                        'warning': '#B45309',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF3C7',
+                        'on-warning-container': '#92400E',
+                        'warning-soft': '#FFFBEB',
+                        'warning-border': '#FDE68A',
+                        'error': '#B91C1C',
+                        'on-error': '#FFFFFF',
+                        'error-container': '#FEE2E2',
+                        'on-error-container': '#991B1B',
+                        'error-soft': '#FEF2F2',
+                        'error-border': '#FECACA',
+                        'info-container': '#F0F9FF',
+                        'on-info-container': '#075985',
+                        'info-border': '#BAE6FD',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section-sm': '48px',
+                        'section-lg': '64px',
+                    },
+                    fontFamily: {
+                        'display': ['"Instrument Sans"', 'sans-serif'],
+                        'headline': ['"Instrument Sans"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+                        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+                        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '150ms',
+                        'surface-enter': '200ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined,
+        .material-symbols-rounded,
+        .material-symbols-sharp,
+        .material-icons {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body class="bg-canvas print:bg-surface text-on-surface font-body antialiased">
+    <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 flex flex-col gap-5">
+
+            <!-- 1. Header Pertemuan -->
+            <header
+                class="bg-surface border border-outline print:border-outline-strong rounded-md p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                            Musyawarah Daerah Bulan Desember
+                        </h1>
+                        <!-- COMPONENT: badge-success -->
+                        <span data-component-id="badge-success" data-component-type="badge"
+                            data-component-variant="success" role="status"
+                            class="inline-flex items-center px-3 py-0.5 rounded-full bg-primary-tint text-on-primary-container font-label text-label-md">
+                            <span data-design-text-token="label-md">Status: Published</span>
+                        </span>
+                    </div>
+                    <p class="font-body text-body-md text-on-surface-secondary tabular-nums"
+                        data-design-text-token="body-md">
+                        Daerah Selatan 1 · Aula Masjid Agung · 14 Des 2026 19:30 WIB
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 print:hidden shrink-0">
+                    <!-- COMPONENT: button-with-icon -->
+                    <button data-component-id="button-with-icon" data-component-type="button"
+                        data-component-variant="with-icon" type="button"
+                        class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent focus-visible:ring-offset-2">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
+                        <span data-design-text-token="label-lg">Cetak</span>
+                    </button>
+
+                    <!-- COMPONENT: button-secondary -->
+                    <a href="/admin" data-component-id="button-secondary" data-component-type="button"
+                        data-component-variant="secondary"
+                        class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded bg-surface border border-outline-strong text-on-surface-muted hover:bg-canvas font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                        <span data-design-text-token="label-lg">Kembali</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- 2. 4 Kartu Ringkasan -->
+            <section aria-label="Ringkasan kehadiran" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <article
+                    class="bg-surface border border-outline print:border-outline-strong rounded-md p-4 sm:p-5 flex flex-col gap-1.5">
+                    <span class="font-label text-label-md text-on-surface-secondary"
+                        data-design-text-token="label-md">Total Peserta</span>
+                    <span class="font-display text-display-lg-mobile sm:text-display-lg text-on-surface tabular-nums"
+                        data-design-text-token="display-lg">145</span>
+                </article>
+
+                <article
+                    class="bg-primary-container border border-primary-border rounded-md p-4 sm:p-5 flex flex-col gap-1.5">
+                    <span class="font-label text-label-md text-on-primary-container"
+                        data-design-text-token="label-md">Hadir</span>
+                    <span class="font-display text-display-lg-mobile sm:text-display-lg text-primary tabular-nums"
+                        data-design-text-token="display-lg">112</span>
+                </article>
+
+                <article
+                    class="bg-warning-soft border border-warning-border rounded-md p-4 sm:p-5 flex flex-col gap-1.5">
+                    <span class="font-label text-label-md text-on-warning-container"
+                        data-design-text-token="label-md">Izin</span>
+                    <span
+                        class="font-display text-display-lg-mobile sm:text-display-lg text-on-warning-container tabular-nums"
+                        data-design-text-token="display-lg">14</span>
+                </article>
+
+                <article
+                    class="bg-surface-muted border border-outline print:border-outline-strong rounded-md p-4 sm:p-5 flex flex-col gap-1.5">
+                    <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Belum
+                        tercatat</span>
+                    <span
+                        class="font-display text-display-lg-mobile sm:text-display-lg text-on-surface-muted tabular-nums"
+                        data-design-text-token="display-lg">19</span>
+                </article>
+            </section>
+
+            <!-- 3. Bar Filter -->
+            <form id="filter-form"
+                class="bg-surface border border-outline rounded-md p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center print:hidden">
+                <div class="lg:col-span-3">
+                    <select id="filter-grup" aria-label="Filter grup"
+                        class="w-full min-h-11 px-3 py-2 rounded bg-surface border border-outline-strong font-body text-body-md text-on-surface focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20 focus:outline-none">
+                        <option value>Semua Grup</option>
+                        <option value="Daerah Selatan 1">Daerah Selatan 1</option>
+                        <option value="Desa Sukamaju">Desa Sukamaju</option>
+                        <option value="Kelompok Melati">Kelompok Melati</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <select id="filter-dapukan" aria-label="Filter dapukan"
+                        class="w-full min-h-11 px-3 py-2 rounded bg-surface border border-outline-strong font-body text-body-md text-on-surface focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20 focus:outline-none">
+                        <option value>Semua Dapukan</option>
+                        <option value="Pengurus Daerah">Pengurus Daerah</option>
+                        <option value="Ketua Keputrian">Ketua Keputrian</option>
+                        <option value="Sekretaris">Sekretaris</option>
+                        <option value="Petugas Presensi">Petugas Presensi</option>
+                        <option value="Penasihat Desa">Penasihat Desa</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-4">
+                    <input id="filter-search" type="text" aria-label="Cari nama peserta"
+                        placeholder="Cari nama peserta..."
+                        class="w-full min-h-11 px-3 py-2 rounded bg-surface border border-outline-strong font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20 focus:outline-none">
+                </div>
+
+                <div class="lg:col-span-2">
+                    <!-- COMPONENT: button-primary -->
+                    <button data-component-id="button-primary" data-component-type="button"
+                        data-component-variant="primary" type="submit"
+                        class="w-full inline-flex items-center justify-center min-h-11 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent focus-visible:ring-offset-2">
+                        <span data-design-text-token="label-lg">Terapkan Filter</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- 4. Tabel Daftar Hadir (6 Kolom) -->
+            <section aria-label="Tabel daftar hadir peserta"
+                class="bg-surface border border-outline print:border-outline-strong rounded-md overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-surface-muted border-b border-outline">
+                            <tr>
+                                <th scope="col"
+                                    class="py-3 px-4 font-label text-label-md text-on-surface-secondary w-14"
+                                    data-design-text-token="label-md">No</th>
+                                <th scope="col" class="py-3 px-4 font-label text-label-md text-on-surface-secondary"
+                                    data-design-text-token="label-md">Nama</th>
+                                <th scope="col" class="py-3 px-4 font-label text-label-md text-on-surface-secondary"
+                                    data-design-text-token="label-md">Dapukan</th>
+                                <th scope="col" class="py-3 px-4 font-label text-label-md text-on-surface-secondary"
+                                    data-design-text-token="label-md">Grup</th>
+                                <th scope="col" class="py-3 px-4 font-label text-label-md text-on-surface-secondary"
+                                    data-design-text-token="label-md">Status</th>
+                                <th scope="col" class="py-3 px-4 font-label text-label-md text-on-surface-secondary"
+                                    data-design-text-token="label-md">Catatan Utusan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-tbody" class="divide-y divide-outline">
+                            <tr class="attendance-row hover:bg-canvas/60" data-name="h. abdullah"
+                                data-grup="Daerah Selatan 1" data-dapukan="Pengurus Daerah">
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary tabular-nums"
+                                    data-design-text-token="body-md">1</td>
+                                <td class="py-3.5 px-4 font-title text-title-md text-on-surface"
+                                    data-design-text-token="title-md">H. Abdullah</td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary"
+                                    data-design-text-token="body-md">Pengurus Daerah</td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary"
+                                    data-design-text-token="body-md">Daerah Selatan 1</td>
+                                <td class="py-3.5 px-4">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-tint text-on-primary-container font-label text-label-md"
+                                        data-design-text-token="label-md">Hadir</span>
+                                </td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-subtle"
+                                    data-design-text-token="body-md">-</td>
+                            </tr>
+
+                            <tr class="attendance-row hover:bg-canvas/60" data-name="siti aminah"
+                                data-grup="Desa Sukamaju" data-dapukan="Ketua Keputrian">
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary tabular-nums"
+                                    data-design-text-token="body-md">2</td>
+                                <td class="py-3.5 px-4 font-title text-title-md text-on-surface"
+                                    data-design-text-token="title-md">Siti Aminah</td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary"
+                                    data-design-text-token="body-md">Ketua Keputrian</td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary"
+                                    data-design-text-token="body-md">Desa Sukamaju</td>
+                                <td class="py-3.5 px-4">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md"
+                                        data-design-text-token="label-md">Izin</span>
+                                </td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface"
+                                    data-design-text-token="body-md">Diwakili Ibu Fatimah</td>
+                            </tr>
+
+                            <tr class="attendance-row hover:bg-canvas/60" data-name="budi santoso"
+                                data-grup="Kelompok Melati" data-dapukan="Sekretaris">
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary tabular-nums"
+                                    data-design-text-token="body-md">3</td>
+                                <td class="py-3.5 px-4 font-title text-title-md text-on-surface"
+                                    data-design-text-token="title-md">Budi Santoso</td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary"
+                                    data-design-text-token="body-md">Sekretaris</td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary"
+                                    data-design-text-token="body-md">Kelompok Melati</td>
+                                <td class="py-3.5 px-4">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-muted text-on-surface-muted border border-outline font-label text-label-md"
+                                        data-design-text-token="label-md">Belum tercatat</span>
+                                </td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-subtle"
+                                    data-design-text-token="body-md">-</td>
+                            </tr>
+
+                            <tr class="attendance-row hover:bg-canvas/60" data-name="ahmad fauzi"
+                                data-grup="Daerah Selatan 1" data-dapukan="Petugas Presensi">
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary tabular-nums"
+                                    data-design-text-token="body-md">4</td>
+                                <td class="py-3.5 px-4 font-title text-title-md text-on-surface"
+                                    data-design-text-token="title-md">Ahmad Fauzi</td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary"
+                                    data-design-text-token="body-md">Petugas Presensi</td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary"
+                                    data-design-text-token="body-md">Daerah Selatan 1</td>
+                                <td class="py-3.5 px-4">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-tint text-on-primary-container font-label text-label-md"
+                                        data-design-text-token="label-md">Hadir</span>
+                                </td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-subtle"
+                                    data-design-text-token="body-md">-</td>
+                            </tr>
+
+                            <tr class="attendance-row hover:bg-canvas/60" data-name="drs. h. ridwan"
+                                data-grup="Desa Sukamaju" data-dapukan="Penasihat Desa">
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary tabular-nums"
+                                    data-design-text-token="body-md">5</td>
+                                <td class="py-3.5 px-4 font-title text-title-md text-on-surface"
+                                    data-design-text-token="title-md">Drs. H. Ridwan</td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary"
+                                    data-design-text-token="body-md">Penasihat Desa</td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-secondary"
+                                    data-design-text-token="body-md">Desa Sukamaju</td>
+                                <td class="py-3.5 px-4">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-tint text-on-primary-container font-label text-label-md"
+                                        data-design-text-token="label-md">Hadir</span>
+                                </td>
+                                <td class="py-3.5 px-4 font-body text-body-md text-on-surface-subtle"
+                                    data-design-text-token="body-md">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="empty-state" hidden class="p-8 text-center">
+                    <p class="font-body text-body-md text-on-surface-secondary" data-design-text-token="body-md">
+                        Tidak ada peserta yang sesuai dengan filter.
+                    </p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            var form = document.getElementById('filter-form');
+            var grupEl = document.getElementById('filter-grup');
+            var dapukanEl = document.getElementById('filter-dapukan');
+            var searchEl = document.getElementById('filter-search');
+            var rows = document.querySelectorAll('.attendance-row');
+            var emptyState = document.getElementById('empty-state');
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var g = grupEl.value;
+                var d = dapukanEl.value;
+                var q = searchEl.value.trim().toLowerCase();
+                var visible = 0;
+
+                for (var i = 0; i < rows.length; i++) {
+                    var r = rows[i];
+                    var matchG = !g || r.getAttribute('data-grup') === g;
+                    var matchD = !d || r.getAttribute('data-dapukan') === d;
+                    var matchQ = !q || r.getAttribute('data-name').indexOf(q) !== -1;
+                    if (matchG && matchD && matchQ) {
+                        r.removeAttribute('hidden');
+                        visible++;
+                    } else {
+                        r.setAttribute('hidden', '');
+                    }
+                }
+
+                if (visible === 0) {
+                    emptyState.removeAttribute('hidden');
+                } else {
+                    emptyState.setAttribute('hidden', '');
+                }
+            });
+        })();
+    </script>
+
+
+</body>
+
+</html>

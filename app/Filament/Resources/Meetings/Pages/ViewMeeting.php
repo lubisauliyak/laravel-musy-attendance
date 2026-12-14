@@ -3,14 +3,22 @@
 namespace App\Filament\Resources\Meetings\Pages;
 
 use App\Enums\MeetingStatus;
+use App\Enums\UserRole;
 use App\Filament\Concerns\HasResourceBreadcrumbs;
 use App\Filament\Resources\Meetings\MeetingResource;
 use App\Models\Meeting;
+use App\Models\MeetingAttachment;
+use App\Models\ScannerSession;
 use App\Models\User;
+use App\Services\MeetingAttachmentService;
 use App\Services\MeetingService;
+use App\Services\ReportExportService;
+use App\Services\ScannerSessionService;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -19,6 +27,7 @@ use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
 
@@ -27,6 +36,11 @@ class ViewMeeting extends ViewRecord
     use HasResourceBreadcrumbs;
 
     protected static string $resource = MeetingResource::class;
+
+    protected function resolveRecord(int|string $key): Model
+    {
+        return parent::resolveRecord($key)->loadMissing(['attachments.uploader']);
+    }
 
     public function hasCombinedRelationManagerTabsWithContent(): bool
     {
@@ -101,6 +115,68 @@ class ViewMeeting extends ViewRecord
                             ->formatStateUsing(static fn (?string $state): HtmlString => new HtmlString(nl2br(e((string) $state))))
                             ->columnSpanFull(),
                     ]),
+                Section::make('Lampiran Notulensi')
+                    ->columnSpanFull()
+                    ->headerActions([
+                        Action::make('upload_attachment')
+                            ->label('Unggah Lampiran')
+                            ->icon(Heroicon::OutlinedPaperClip)
+                            ->form([
+                                FileUpload::make('file')
+                                    ->label('File Lampiran (Maks 3 MB)')
+                                    ->storeFiles(false)
+                                    ->required(),
+                            ])
+                            ->action(function (Meeting $record, array $data, MeetingAttachmentService $service): void {
+                                /** @var User $actor */
+                                $actor = Auth::user();
+                                $service->upload($record, $data['file'], $actor);
+
+                                Notification::make()
+                                    ->success()
+                                    ->title('Lampiran berhasil diunggah.')
+                                    ->send();
+                            }),
+                    ])
+                    ->schema([
+                        RepeatableEntry::make('attachments')
+                            ->label('')
+                            ->schema([
+                                TextEntry::make('original_name')
+                                    ->label('Nama File'),
+                                TextEntry::make('size_bytes')
+                                    ->label('Ukuran')
+                                    ->formatStateUsing(fn (int $state): string => number_format($state / 1024, 1).' KB'),
+                                TextEntry::make('uploader.name')
+                                    ->label('Diunggah Oleh')
+                                    ->placeholder('-'),
+                                TextEntry::make('uid')
+                                    ->label('Aksi')
+                                    ->formatStateUsing(fn (): string => 'Unduh')
+                                    ->url(fn (MeetingAttachment $record): string => route('attachments.download', ['attachment' => $record]), shouldOpenInNewTab: true)
+                                    ->badge()
+                                    ->color('primary')
+                                    ->suffixAction(
+                                        Action::make('delete_attachment')
+                                            ->label('Hapus')
+                                            ->icon(Heroicon::OutlinedTrash)
+                                            ->color('danger')
+                                            ->requiresConfirmation()
+                                            ->action(function (MeetingAttachment $record, MeetingAttachmentService $service): void {
+                                                /** @var User $actor */
+                                                $actor = Auth::user();
+                                                $service->delete($record, $actor);
+
+                                                Notification::make()
+                                                    ->success()
+                                                    ->title('Lampiran dihapus.')
+                                                    ->send();
+                                            })
+                                    ),
+                            ])
+                            ->columns(4)
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -120,6 +196,58 @@ class ViewMeeting extends ViewRecord
                     ->icon(Heroicon::OutlinedTv)
                     ->visible(fn (Meeting $record): bool => $record->status === MeetingStatus::Published)
                     ->url(fn (Meeting $record): string => route('meetings.live', ['meeting' => $record]), shouldOpenInNewTab: true),
+                Action::make('export_attendance_excel')
+                    ->label('Unduh Daftar Hadir (Excel)')
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->visible(fn (Meeting $record): bool => in_array($record->status, [MeetingStatus::Published, MeetingStatus::Closed], true))
+                    ->action(fn (Meeting $record, ReportExportService $exportService) => $exportService->exportMeetingAttendanceExcel($record)),
+                Action::make('create_scanner_link')
+                    ->label('Buat QR Auth Link Scanner')
+                    ->icon(Heroicon::OutlinedLink)
+                    ->visible(fn (Meeting $record): bool => $record->status === MeetingStatus::Published)
+                    ->form(fn (Meeting $record): array => [
+                        Select::make('user_id')
+                            ->label('Petugas Scanner')
+                            ->options(
+                                User::query()
+                                    ->where('group_id', $record->group_id)
+                                    ->where('role', UserRole::Scanner)
+                                    ->where('is_active', true)
+                                    ->pluck('name', 'id')
+                                    ->all()
+                            )
+                            ->required(),
+                    ])
+                    ->action(function (Meeting $record, array $data, ScannerSessionService $service): void {
+                        $scanner = User::query()->findOrFail($data['user_id']);
+                        $created = $service->create($record, $scanner);
+
+                        Notification::make()
+                            ->success()
+                            ->title('QR Auth Link Scanner Dibuat')
+                            ->body('Salin tautan sekali klaim: '.$created['claim_url'])
+                            ->persistent()
+                            ->send();
+                    }),
+                Action::make('revoke_scanner_sessions')
+                    ->label('Cabut Semua Sesi Scanner')
+                    ->icon(Heroicon::OutlinedShieldExclamation)
+                    ->color('danger')
+                    ->visible(fn (Meeting $record): bool => $record->scannerSessions()->where('mode', '!=', 'revoked')->exists())
+                    ->requiresConfirmation()
+                    ->action(function (Meeting $record, ScannerSessionService $service): void {
+                        /** @var User $actor */
+                        $actor = Auth::user();
+                        $record->scannerSessions()
+                            ->where('mode', '!=', 'revoked')
+                            ->get()
+                            ->each(fn (ScannerSession $session) => $service->revoke($session, $actor));
+
+                        Notification::make()
+                            ->warning()
+                            ->title('Semua sesi scanner dicabut (graceful revoke).')
+                            ->send();
+                    }),
                 Action::make('edit_minutes')
                     ->label('Isi / Ubah Notulensi')
                     ->icon(Heroicon::OutlinedDocumentText)

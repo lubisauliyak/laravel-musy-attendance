@@ -7,11 +7,13 @@ use App\Enums\AttendanceStatus;
 use App\Enums\AuditAction;
 use App\Enums\MeetingStatus;
 use App\Models\Attendance;
+use App\Models\AttendanceAction;
 use App\Models\Meeting;
 use App\Models\MeetingParticipant;
 use App\Models\Participant;
 use App\Models\Scopes\GroupScope;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -19,6 +21,8 @@ use InvalidArgumentException;
 
 class AttendanceService
 {
+    public const int CLOCK_SKEW_THRESHOLD_SECONDS = 300; // 5 menit
+
     public function __construct(
         private readonly AuditLogger $auditLogger,
     ) {}
@@ -63,7 +67,18 @@ class AttendanceService
         $representedBy = isset($payload['represented_by']) && trim((string) $payload['represented_by']) !== ''
             ? trim((string) $payload['represented_by'])
             : null;
-        $scannedAt = $payload['scanned_at'] ?? null;
+        $serverNow = CarbonImmutable::now();
+        $clockSkewSeconds = 0;
+
+        if (! empty($payload['device_now'])) {
+            $deviceNow = CarbonImmutable::parse($payload['device_now']);
+            $clockSkewSeconds = $serverNow->getTimestamp() - $deviceNow->getTimestamp();
+        }
+
+        $rawScannedAt = $payload['scanned_at'] ?? null;
+        $scannedAt = $rawScannedAt !== null
+            ? CarbonImmutable::parse($rawScannedAt)->addSeconds($clockSkewSeconds)
+            : $serverNow;
 
         $snapshot = $this->findSnapshotParticipant($meeting, $source, $payload);
 
@@ -80,7 +95,21 @@ class AttendanceService
             $clientUuid,
             $scannedAt,
             $representedBy,
+            $clockSkewSeconds,
         ): array {
+            if (AttendanceAction::query()->where('client_uuid', $clientUuid)->exists()) {
+                $existingAttendance = Attendance::query()
+                    ->where('meeting_participant_id', $snapshot->getKey())
+                    ->first();
+
+                return [
+                    'outcome' => 'unchanged',
+                    'message' => "Sugeng rawuh, {$snapshot->name}",
+                    'participant' => $snapshot,
+                    'attendance' => $existingAttendance,
+                ];
+            }
+
             $idempotent = Attendance::query()
                 ->where('client_uuid', $clientUuid)
                 ->first();
@@ -120,12 +149,14 @@ class AttendanceService
                     user: $actor,
                     meeting: $meeting,
                     subject: $attendance,
-                    meta: [
+                    meta: array_merge([
                         'status' => $status->value,
                         'source' => $source->value,
                         'client_uuid' => $clientUuid,
-                    ],
+                    ], $this->clockSkewMeta($clockSkewSeconds)),
                 );
+
+                $this->recordActionHistory($meeting, $clientUuid, 'created');
 
                 return [
                     'outcome' => 'created',
@@ -137,6 +168,37 @@ class AttendanceService
 
             $oldStatus = $existing->status;
             $statusChanged = $oldStatus !== $status;
+            $existingScannedAt = $existing->scanned_at?->toImmutable();
+            $isIncomingOlder = $existingScannedAt !== null && $scannedAt->lessThan($existingScannedAt);
+
+            if ($statusChanged && $isIncomingOlder) {
+                $this->auditLogger->log(
+                    action: AuditAction::AttendanceConflict,
+                    user: $actor,
+                    meeting: $meeting,
+                    subject: $existing,
+                    meta: array_merge([
+                        'winner' => 'existing',
+                        'old_status' => $oldStatus->value,
+                        'new_status' => $status->value,
+                        'existing_scanned_at' => $existingScannedAt->toIso8601String(),
+                        'incoming_scanned_at' => $scannedAt->toIso8601String(),
+                        'existing_recorded_by' => $existing->recorded_by,
+                        'incoming_recorded_by' => $actor->getKey(),
+                        'source' => $source->value,
+                        'client_uuid' => $clientUuid,
+                    ], $this->clockSkewMeta($clockSkewSeconds)),
+                );
+
+                $this->recordActionHistory($meeting, $clientUuid, 'unchanged');
+
+                return [
+                    'outcome' => 'unchanged',
+                    'message' => "Sugeng rawuh, {$snapshot->name}",
+                    'participant' => $snapshot,
+                    'attendance' => $existing,
+                ];
+            }
 
             $existing->update([
                 'status' => $status,
@@ -153,13 +215,33 @@ class AttendanceService
                     user: $actor,
                     meeting: $meeting,
                     subject: $existing,
-                    meta: [
+                    meta: array_merge([
                         'old_status' => $oldStatus->value,
                         'new_status' => $status->value,
                         'source' => $source->value,
                         'client_uuid' => $clientUuid,
-                    ],
+                    ], $this->clockSkewMeta($clockSkewSeconds)),
                 );
+
+                $this->auditLogger->log(
+                    action: AuditAction::AttendanceConflict,
+                    user: $actor,
+                    meeting: $meeting,
+                    subject: $existing,
+                    meta: array_merge([
+                        'winner' => 'incoming',
+                        'old_status' => $oldStatus->value,
+                        'new_status' => $status->value,
+                        'existing_scanned_at' => $existingScannedAt?->toIso8601String(),
+                        'incoming_scanned_at' => $scannedAt->toIso8601String(),
+                        'existing_recorded_by' => $existing->getOriginal('recorded_by'),
+                        'incoming_recorded_by' => $actor->getKey(),
+                        'source' => $source->value,
+                        'client_uuid' => $clientUuid,
+                    ], $this->clockSkewMeta($clockSkewSeconds)),
+                );
+
+                $this->recordActionHistory($meeting, $clientUuid, 'changed');
 
                 return [
                     'outcome' => 'changed',
@@ -174,12 +256,14 @@ class AttendanceService
                 user: $actor,
                 meeting: $meeting,
                 subject: $existing,
-                meta: [
+                meta: array_merge([
                     'status' => $status->value,
                     'source' => $source->value,
                     'client_uuid' => $clientUuid,
-                ],
+                ], $this->clockSkewMeta($clockSkewSeconds)),
             );
+
+            $this->recordActionHistory($meeting, $clientUuid, 'unchanged');
 
             return [
                 'outcome' => 'unchanged',
@@ -369,5 +453,32 @@ class AttendanceService
         ) {
             throw new AuthorizationException('Anda tidak berhak mencatat presensi pada pertemuan ini.');
         }
+    }
+
+    private function recordActionHistory(Meeting $meeting, string $clientUuid, string $result): void
+    {
+        AttendanceAction::query()->firstOrCreate(
+            ['client_uuid' => $clientUuid],
+            [
+                'meeting_id' => $meeting->getKey(),
+                'result' => $result,
+                'processed_at' => now(),
+            ]
+        );
+    }
+
+    /**
+     * @return array<string, int|bool>
+     */
+    private function clockSkewMeta(int $clockSkewSeconds): array
+    {
+        if (abs($clockSkewSeconds) <= self::CLOCK_SKEW_THRESHOLD_SECONDS) {
+            return [];
+        }
+
+        return [
+            'clock_skew_flagged' => true,
+            'clock_skew_seconds' => $clockSkewSeconds,
+        ];
     }
 }

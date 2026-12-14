@@ -93,6 +93,7 @@ class MeetingAttendanceController extends Controller
             'member_code' => ['required_if:source,qr', 'nullable', 'string', 'max:16'],
             'meeting_participant_id' => ['required_if:source,manual', 'nullable', 'integer'],
             'scanned_at' => ['nullable', 'date'],
+            'device_now' => ['nullable', 'date'],
             'represented_by' => ['nullable', 'string', 'max:255'],
         ]);
 
