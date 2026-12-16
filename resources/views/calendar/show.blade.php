@@ -24,6 +24,7 @@
         x-data="{
             selectedEvent: null,
             showPasswordModal: {{ (!$isUnlocked && $hasPassword && session('calendar_error')) ? 'true' : 'false' }},
+            levelFilter: 'all',
             openEvent(ev) { this.selectedEvent = ev; },
             closeEvent() { this.selectedEvent = null; }
         }"
@@ -99,6 +100,15 @@
             @endif
         </div>
 
+        {{-- Filter Tingkat Grup --}}
+        <div class="mb-3 flex flex-wrap items-center gap-1.5" aria-label="Filter tingkat grup">
+            <span class="text-xs font-medium text-slate-500 mr-1">Tingkat:</span>
+            <button type="button" @click="levelFilter = 'all'" :class="levelFilter === 'all' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors">Semua</button>
+            <button type="button" @click="levelFilter = 'daerah'" :class="levelFilter === 'daerah' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors">Daerah</button>
+            <button type="button" @click="levelFilter = 'desa'" :class="levelFilter === 'desa' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors">Desa</button>
+            <button type="button" @click="levelFilter = 'kelompok'" :class="levelFilter === 'kelompok' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'" class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors">Kelompok</button>
+        </div>
+
         {{-- Desktop Month Grid --}}
         <div class="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:block">
             <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-100 text-center text-xs font-semibold text-slate-600">
@@ -139,10 +149,13 @@
                                 @endphp
                                 <button
                                     type="button"
+                                    x-show="levelFilter === 'all' || levelFilter === '{{ $ev['group_level'] }}'"
                                     @click='openEvent(@json($ev))'
                                     class="block w-full truncate rounded-md border px-1.5 py-1 text-left text-[11px] font-medium hover:opacity-85 transition-opacity {{ $pillClass }}"
                                 >
-                                    <span class="font-semibold tabular-nums">{{ $ev['time_label'] }}</span> {{ $ev['title'] }}
+                                    <span class="font-semibold tabular-nums">{{ $ev['time_label'] }}</span>
+                                    <span class="opacity-75">[{{ $ev['group_level_label'] }}]</span>
+                                    {{ $ev['title'] }}
                                 </button>
                             @endforeach
                         </div>
@@ -174,7 +187,7 @@
                         </span>
                     </div>
                     <div class="mt-1.5 text-base font-semibold text-slate-900">{{ $ev['title'] }}</div>
-                    <div class="mt-0.5 text-xs text-slate-600">{{ $ev['group_name'] }} &bull; {{ $ev['location'] }}</div>
+                    <div class="mt-0.5 text-xs text-slate-600">[{{ $ev['group_level_label'] }}] {{ $ev['group_name'] }} &bull; {{ $ev['location'] }}</div>
                 </button>
             @empty
                 <div class="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">

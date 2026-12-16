@@ -1,7 +1,7 @@
 [
-  { "name": "Ketua", "level": "daerah", "sort_order": 1 },
-  { "name": "Wakil", "level": "daerah", "sort_order": 2 },
-  { "name": "Sekretaris", "level": "daerah", "sort_order": 3 },
-  { "name": "Ketua", "level": "desa", "sort_order": 1 },
-  { "name": "Ketua", "level": "kelompok", "sort_order": 1 }
+  { "name": "Ketua", "level": "daerah", "group": "DAERAH CONTOH", "sort_order": 1 },
+  { "name": "Wakil", "level": "daerah", "group": "DAERAH CONTOH", "sort_order": 2 },
+  { "name": "Sekretaris", "level": "daerah", "group": "DAERAH CONTOH", "sort_order": 3 },
+  { "name": "Ketua", "level": "desa", "group": "DAERAH CONTOH", "sort_order": 1 },
+  { "name": "Ketua", "level": "kelompok", "group": "DAERAH CONTOH", "sort_order": 1 }
 ]

@@ -15,7 +15,7 @@ class LoginResponse implements LoginResponseContract
     {
         $user = Auth::user();
 
-        if ($user instanceof User && ! $user->isAdmin()) {
+        if ($user instanceof User && ! $user->isAdmin() && ! $user->isSuperadmin()) {
             return redirect()->intended(route('scan.index'));
         }
 

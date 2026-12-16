@@ -2,23 +2,31 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\GroupLevel;
 use App\Models\Group;
 use App\Models\User;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Pages\Page;
-use Illuminate\Database\Eloquent\Collection;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
-class MeetingCalendarPage extends Page
+class MeetingCalendarPage extends Page implements HasTable
 {
+    use InteractsWithTable;
+
     protected static string|BackedEnum|null $navigationIcon = null;
 
     protected static string|UnitEnum|null $navigationGroup = 'Pertemuan';
 
-    protected static ?string $navigationLabel = 'Kalender Pertemuan';
+    protected static ?string $navigationLabel = 'Kalender Musyawarah';
 
-    protected static ?string $title = 'Kalender Pertemuan';
+    protected static ?string $title = 'Kalender Musyawarah';
 
     protected static ?string $slug = 'meeting-calendar';
 
@@ -43,14 +51,23 @@ class MeetingCalendarPage extends Page
         }
     }
 
-    /**
-     * @return Collection<int, Group>
-     */
-    public function getGroupsProperty()
+    public function table(Table $table): Table
     {
-        return Group::query()
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
+        return $table
+            ->query(Group::query()->where('level', GroupLevel::Daerah)->orderBy('name'))
+            ->columns([
+                TextColumn::make('name')
+                    ->label('Nama Daerah')
+                    ->searchable()
+                    ->sortable(),
+                IconColumn::make('is_calendar_public')
+                    ->label('Kalender Publik')
+                    ->boolean(),
+            ])
+            ->recordActions([
+                Action::make('open')
+                    ->label('Buka Kalender')
+                    ->url(fn (Group $record): string => route('calendar.show', ['group' => $record])),
+            ]);
     }
 }

@@ -29,23 +29,28 @@ class PositionSeeder extends Seeder
             throw new RuntimeException('Format JSON pada position.json tidak valid.');
         }
 
-        $daerah = Group::query()
+        $defaultDaerah = Group::query()
             ->where('level', GroupLevel::Daerah)
             ->orderBy('id')
             ->first();
 
-        if ($daerah === null) {
-            throw new RuntimeException('Grup level daerah belum tersedia. Jalankan GroupSeeder terlebih dahulu.');
-        }
-
-        DB::transaction(function () use ($items, $daerah): void {
+        DB::transaction(function () use ($items, $defaultDaerah): void {
             foreach ($items as $item) {
                 $name = trim((string) ($item['name'] ?? ''));
                 $level = GroupLevel::from((string) ($item['level'] ?? ''));
                 $sortOrder = (int) ($item['sort_order'] ?? 0);
+                $groupName = trim((string) ($item['group'] ?? ''));
 
                 if ($name === '') {
                     continue;
+                }
+
+                $daerah = $groupName !== ''
+                    ? Group::query()->where('level', GroupLevel::Daerah)->where('name', $groupName)->first()
+                    : $defaultDaerah;
+
+                if ($daerah === null) {
+                    throw new RuntimeException("Grup daerah '{$groupName}' tidak ditemukan untuk dapukan '{$name}'.");
                 }
 
                 Position::query()->firstOrCreate(

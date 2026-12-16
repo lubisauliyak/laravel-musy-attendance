@@ -162,6 +162,8 @@ class GroupCalendarController extends Controller
             'uid' => $meeting->uid,
             'title' => $meeting->title,
             'group_name' => $meeting->group?->name ?? '-',
+            'group_level' => $meeting->group?->level?->value ?? 'daerah',
+            'group_level_label' => $meeting->group?->level?->label() ?? 'Daerah',
             'is_parent' => $isParentReference,
             'status' => $meeting->status->value,
             'status_label' => $meeting->status->getLabel(),

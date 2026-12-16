@@ -40,6 +40,10 @@ class GroupResource extends Resource
             return parent::getEloquentQuery()->whereRaw('1 = 0');
         }
 
+        if ($user->isSuperadmin()) {
+            return parent::getEloquentQuery();
+        }
+
         $groupIds = $user->accessibleGroupIds();
 
         if ($groupIds === []) {
