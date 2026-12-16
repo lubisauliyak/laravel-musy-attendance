@@ -139,7 +139,9 @@ Dokumen ini berisi naskah asli (*copywriting*), struktur blok, dan data contoh n
   - `Kembali`
 
 ### D. Banner Umpan Balik (Muncul Dinamis Setelah Scan/Input)
-- **Banner Hasil Scan:** Sukses (Emerald), Info/Sudah Tercatat (Amber), atau Error (Red) + nama dapukan & grup peserta + tombol `Ulangi Kirim` jika gagal kirim.
+- **Banner Hasil Scan:** Sukses (Emerald), Info/Sudah Tercatat (Amber), atau Error (Red) + nama dapukan & grup peserta + tombol `Ulangi Kirim` jika gagal kirim + aksi cepat **`Catat Mewakili Peserta Lain`** (`P3-A`, memilih peserta target dari snapshot pertemuan yang sama).
+- **Banner QR Non-Target Satu Grup (`P3-A`, Online Only):** Info jika QR milik peserta aktif satu grup/level yang bukan target pertemuan — menampilkan status target grup tsb (abaikan bila semua sudah hadir, atau tombol 1-ketuk **`Wakili`** pada target yang belum hadir dengan mengisi `represented_by`).
+- **Panel Preview Status Grup (`P3-A`, Semi-Realtime):** Kartu ringkas tepat di bawah banner setelah scan QR berisi `Status Grup [Nama Grup]` (`Hadir X · Izin Y · Belum Z`) serta daftar ringkas **Belum Datang** dan **Sudah Hadir / Izin** (ikut segar lewat auto-refresh 60–90 detik).
 - **Konfirmasi 1 Ketuk (Izin → Hadir):** Banner Amber: `[Nama Peserta] saat ini berstatus Izin. Ubah menjadi Hadir?` + tombol `Ya, Ubah ke Hadir` dan `Batal`.
 
 ### E. Area Kamera & Pencarian Manual
@@ -148,7 +150,8 @@ Dokumen ini berisi naskah asli (*copywriting*), struktur blok, dan data contoh n
    - Judul: `Pencarian Manual`
    - 2 Dropdown filter sejajar: `Semua Grup` dan `Semua Dapukan`
    - Input 1: `Cari nama atau kode peserta (opsional)`
-   - Input 2: `Catatan utusan (opsional, misal: diwakili Bpk. X)`
+   - Pemilih utusan terstruktur (`P3-A`, opsional): `Diwakili oleh peserta terdaftar (opsional)` (pencarian dari snapshot pertemuan)
+   - Input 2: `Catatan utusan bebas (opsional, misal: diwakili Bpk. X)`
    - Daftar peserta scrollable (`max-h-96`): tiap baris berisi Nama, Dapukan · Grup, badge status saat ini (`Hadir` / `Izin` jika sudah ada), serta 2 tombol sejajar: `Hadir` (Emerald) dan `Izin` (Amber).
 
 ---
@@ -181,3 +184,29 @@ Dokumen ini berisi naskah asli (*copywriting*), struktur blok, dan data contoh n
   - `2` | `Siti Aminah` | `Ketua Keputrian` | `Desa Sukamaju` | Badge `Izin` (Amber) | `Diwakili Ibu Fatimah`
   - `3` | `Budi Santoso` | `Sekretaris` | `Kelompok Melati` | Badge `Belum tercatat` (Slate) | `-`
 - **Empty State:** `Tidak ada peserta yang sesuai dengan filter.`
+
+---
+
+## 6. Matriks Kehadiran Tahunan per Jenis Musyawarah (`/reports/attendance-matrix`) — *Rencana `PRD-v3` (`P3-B`)*
+
+**Target perangkat:** Desktop (tabel matriks lebar dengan *sticky* kolom & mode cetak) + Tablet. Wajib login (`admin` / `Superadmin`).
+
+### A. Header & Aksi
+- **Kiri:** Judul `Matriks Kehadiran Musyawarah` + subjudul nama grup/daerah, Jenis Musyawarah, dan Tahun terpilih (contoh: `Daerah Selatan 1 · Musyawarah Daerah · Tahun 2026`).
+- **Kanan (disembunyikan saat print):** Tombol `Ekspor Excel`, `Cetak`, dan `Kembali ke Admin`.
+
+### B. Bar Filter & Legenda Sel
+- **Filter Utama (Wajib):** Dropdown `Jenis Musyawarah` dan Dropdown `Tahun` (misal `2026`). *(Khusus `Superadmin`, tersedia pemilih `Daerah / Grup`.)*
+- **Filter Cepat (Opsional):** Dropdown `Semua Grup`, Dropdown `Semua Dapukan`, dan Input `Cari nama peserta...`.
+- **Legenda Sel:**
+  - `H` (Emerald): `Hadir` (plus tanda mikro `·U` atau ikon kecil jika dicatat melalui perwakilan)
+  - `I` (Amber): `Izin`
+  - `TH` (Red/Slate): `Tidak Hadir`
+  - `—` (Netral pudar): `Tidak masuk daftar pertemuan`
+
+### C. Tabel Matriks Kehadiran (Scroll Horizontal + Sticky)
+- **Kolom Kiri (*Sticky*):** `No` | `Nama Peserta` | `Dapukan` (sub-teks grup bila perlu).
+- **Kolom Pelaksanaan Bulanan (Dinamis dari Pertemuan `Closed` Tahun Terpilih):** Label `Bulan (Tanggal)` secara kronologis, contoh: `Jan (12)` | `Feb (10)` | `Feb (24)` | `Mar (15)` … (klik header menuju detail pertemuan).
+- **Kolom Ringkasan Kanan:** `H` | `I` | `TH` | `% Hadir`.
+- **Baris Footer Ringkasan:** Total `H / I / TH` serta `% Hadir` untuk setiap kolom pertemuan bulanan.
+- **Empty State:** `Belum ada pertemuan berstatus Closed untuk Jenis Musyawarah dan tahun yang dipilih.`

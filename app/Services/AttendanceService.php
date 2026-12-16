@@ -67,6 +67,7 @@ class AttendanceService
         $representedBy = isset($payload['represented_by']) && trim((string) $payload['represented_by']) !== ''
             ? trim((string) $payload['represented_by'])
             : null;
+        $rawRepresentedParticipantId = $payload['represented_participant_id'] ?? null;
         $serverNow = CarbonImmutable::now();
         $clockSkewSeconds = 0;
 
@@ -86,6 +87,8 @@ class AttendanceService
             return $this->handleRejected($meeting, $actor, $source, $clientUuid, $payload['member_code'] ?? null);
         }
 
+        $representedParticipant = $this->resolveRepresentedParticipant($meeting, $snapshot, $rawRepresentedParticipantId);
+
         return DB::transaction(function () use (
             $meeting,
             $actor,
@@ -95,6 +98,7 @@ class AttendanceService
             $clientUuid,
             $scannedAt,
             $representedBy,
+            $representedParticipant,
             $clockSkewSeconds,
         ): array {
             if (AttendanceAction::query()->where('client_uuid', $clientUuid)->exists()) {
@@ -141,6 +145,7 @@ class AttendanceService
                     'client_uuid' => $clientUuid,
                     'scanned_at' => $scannedAt,
                     'represented_by' => $representedBy,
+                    'represented_participant_id' => $representedParticipant?->getKey(),
                     'recorded_by' => $actor->getKey(),
                 ]);
 
@@ -153,6 +158,8 @@ class AttendanceService
                         'status' => $status->value,
                         'source' => $source->value,
                         'client_uuid' => $clientUuid,
+                        'represented_by' => $representedBy,
+                        'represented_participant_id' => $representedParticipant?->getKey(),
                     ], $this->clockSkewMeta($clockSkewSeconds)),
                 );
 
@@ -200,12 +207,17 @@ class AttendanceService
                 ];
             }
 
+            $wasDelegated = $existing->represented_participant_id !== null || $existing->represented_by !== null;
+            $isDirectPresent = $status === AttendanceStatus::Present && $representedParticipant === null && $representedBy === null;
+            $delegateReset = $wasDelegated && $isDirectPresent;
+
             $existing->update([
                 'status' => $status,
                 'source' => $source,
                 'client_uuid' => $clientUuid,
                 'scanned_at' => $scannedAt,
                 'represented_by' => $representedBy,
+                'represented_participant_id' => $representedParticipant?->getKey(),
                 'recorded_by' => $actor->getKey(),
             ]);
 
@@ -220,6 +232,9 @@ class AttendanceService
                         'new_status' => $status->value,
                         'source' => $source->value,
                         'client_uuid' => $clientUuid,
+                        'represented_by' => $representedBy,
+                        'represented_participant_id' => $representedParticipant?->getKey(),
+                        'delegate_reset' => $delegateReset,
                     ], $this->clockSkewMeta($clockSkewSeconds)),
                 );
 
@@ -260,6 +275,9 @@ class AttendanceService
                     'status' => $status->value,
                     'source' => $source->value,
                     'client_uuid' => $clientUuid,
+                    'represented_by' => $representedBy,
+                    'represented_participant_id' => $representedParticipant?->getKey(),
+                    'delegate_reset' => $delegateReset,
                 ], $this->clockSkewMeta($clockSkewSeconds)),
             );
 
@@ -284,6 +302,7 @@ class AttendanceService
         AttendanceStatus $newStatus,
         string $reason,
         ?string $representedBy = null,
+        ?int $representedParticipantId = null,
     ): Attendance {
         if (
             ! $actor->is_active
@@ -309,6 +328,7 @@ class AttendanceService
         $trimmedRepresentedBy = $representedBy !== null && trim($representedBy) !== ''
             ? trim($representedBy)
             : null;
+        $representedParticipant = $this->resolveRepresentedParticipant($meeting, $snapshot, $representedParticipantId);
 
         return DB::transaction(function () use (
             $meeting,
@@ -317,6 +337,7 @@ class AttendanceService
             $newStatus,
             $trimmedReason,
             $trimmedRepresentedBy,
+            $representedParticipant,
         ): Attendance {
             $existing = Attendance::query()
                 ->where('meeting_participant_id', $snapshot->getKey())
@@ -335,6 +356,7 @@ class AttendanceService
                     'client_uuid' => $clientUuid,
                     'scanned_at' => null,
                     'represented_by' => $trimmedRepresentedBy,
+                    'represented_participant_id' => $representedParticipant?->getKey(),
                     'recorded_by' => $actor->getKey(),
                 ]);
             } else {
@@ -414,14 +436,38 @@ class AttendanceService
         ?string $memberCode,
     ): array {
         $code = trim((string) ($memberCode ?? ''));
-        $knownInMaster = $code !== '' && Participant::withoutGlobalScope(GroupScope::class)
-            ->where('member_code', $code)
-            ->exists();
+        $masterParticipant = $code !== ''
+            ? Participant::withoutGlobalScope(GroupScope::class)
+                ->with(['group:id,name,level', 'position:id,name'])
+                ->where('member_code', $code)
+                ->first()
+            : null;
 
+        $knownInMaster = $masterParticipant !== null;
         $reason = $knownInMaster ? 'not_in_meeting' : 'unknown_code';
         $message = $knownInMaster
             ? 'Peserta tidak terdaftar pada pertemuan ini.'
             : 'QR tidak dikenal.';
+
+        $nonTargetParticipant = null;
+        if (
+            $masterParticipant !== null
+            && $masterParticipant->is_active
+            && $masterParticipant->group !== null
+            && MeetingParticipant::query()
+                ->where('meeting_id', $meeting->getKey())
+                ->where('group_id', $masterParticipant->group_id)
+                ->where('level', $masterParticipant->group->level->value)
+                ->exists()
+        ) {
+            $nonTargetParticipant = [
+                'name' => $masterParticipant->name,
+                'position_name' => $masterParticipant->position?->name ?? '-',
+                'group_id' => (int) $masterParticipant->group_id,
+                'group_name' => $masterParticipant->group->name,
+                'level' => $masterParticipant->group->level->value,
+            ];
+        }
 
         $this->auditLogger->log(
             action: AuditAction::AttendanceRejected,
@@ -441,7 +487,34 @@ class AttendanceService
             'message' => $message,
             'participant' => null,
             'attendance' => null,
+            'non_target_participant' => $nonTargetParticipant,
         ];
+    }
+
+    private function resolveRepresentedParticipant(
+        Meeting $meeting,
+        MeetingParticipant $snapshot,
+        mixed $rawId,
+    ): ?MeetingParticipant {
+        if ($rawId === null || $rawId === '') {
+            return null;
+        }
+
+        $id = (int) $rawId;
+        if ($id === (int) $snapshot->getKey()) {
+            throw new InvalidArgumentException('Peserta tidak dapat mewakili dirinya sendiri.');
+        }
+
+        $delegate = MeetingParticipant::query()
+            ->where('meeting_id', $meeting->getKey())
+            ->where('id', $id)
+            ->first();
+
+        if ($delegate === null) {
+            throw new InvalidArgumentException('Peserta utusan tidak terdaftar pada pertemuan ini.');
+        }
+
+        return $delegate;
     }
 
     private function authorizeRecorder(Meeting $meeting, User $actor): void

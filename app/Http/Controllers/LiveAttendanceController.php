@@ -30,6 +30,7 @@ class LiveAttendanceController extends Controller
 
         $query = MeetingParticipant::query()
             ->leftJoin('attendances', 'attendances.meeting_participant_id', '=', 'meeting_participants.id')
+            ->leftJoin('meeting_participants as delegate_mp', 'delegate_mp.id', '=', 'attendances.represented_participant_id')
             ->where('meeting_participants.meeting_id', $meeting->getKey())
             ->select([
                 'meeting_participants.id',
@@ -38,6 +39,8 @@ class LiveAttendanceController extends Controller
                 'meeting_participants.group_name',
                 'attendances.status',
                 'attendances.represented_by',
+                'delegate_mp.name as delegate_name',
+                'delegate_mp.position_name as delegate_position_name',
             ]);
 
         if ($request->filled('group_id')) {

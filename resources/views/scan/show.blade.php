@@ -160,9 +160,9 @@
             </header>
 
             <main class="flex-1 w-full max-w-xl lg:max-w-5xl mx-auto px-4 py-4 flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-6 lg:items-start">
-                {{-- Banner Umpan Balik & Konfirmasi (Span penuh di desktop) --}}
+                {{-- Banner Umpan Balik, Preview Grup, & Konfirmasi (Span penuh di desktop) --}}
                 <div
-                    x-show="banner || confirmUpgrade"
+                    x-show="banner || confirmUpgrade || nonTargetInfo || groupPreviewGroupId"
                     x-cloak
                     class="lg:col-span-12 flex flex-col gap-3"
                 >
@@ -191,6 +191,39 @@
                                         <span x-text="banner.participant.group_name"></span>
                                     </p>
                                 </template>
+                                <template x-if="banner.participant">
+                                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            @click="delegatePickerOpen = !delegatePickerOpen"
+                                            class="min-h-9 rounded-lg border border-emerald-600 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors"
+                                        >
+                                            Catat Mewakili Peserta Lain
+                                        </button>
+                                    </div>
+                                </template>
+                                <template x-if="delegatePickerOpen && banner.participant">
+                                    <div class="mt-3 rounded-lg border border-emerald-200 bg-white p-3 space-y-2">
+                                        <input
+                                            type="text"
+                                            x-model="delegateSearch"
+                                            placeholder="Cari peserta yang diwakili..."
+                                            class="min-h-10 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
+                                        >
+                                        <div class="max-h-44 overflow-y-auto divide-y divide-slate-100">
+                                            <template x-for="tp in delegateTargetOptions.slice(0, 15)" :key="tp.id">
+                                                <button
+                                                    type="button"
+                                                    @click="recordDelegateForTarget(tp)"
+                                                    class="w-full py-2 px-2 text-left hover:bg-emerald-50 rounded flex items-center justify-between gap-2 text-xs"
+                                                >
+                                                    <span class="font-semibold text-slate-900 truncate" x-text="tp.name"></span>
+                                                    <span class="text-slate-500 shrink-0" x-text="tp.position_name"></span>
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </template>
                                 <template x-if="failedRequest">
                                     <button
                                         type="button"
@@ -199,6 +232,62 @@
                                     >
                                         Ulangi Kirim
                                     </button>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template x-if="nonTargetInfo">
+                        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
+                            <p class="font-semibold">
+                                <span x-text="nonTargetInfo.name"></span> (<span x-text="nonTargetInfo.position_name"></span> · <span x-text="nonTargetInfo.group_name"></span>) bukan target pertemuan.
+                            </p>
+                            <p class="text-xs" x-show="groupPreviewStats.pending === 0">
+                                Seluruh target grup ini sudah tercatat hadir/izin. Anda dapat mengabaikan scan ini.
+                            </p>
+                            <p class="text-xs" x-show="groupPreviewStats.pending > 0">
+                                Pilih target di bawah untuk mencatat sebagai perwakilan, atau abaikan jika tidak mewakili.
+                            </p>
+                        </div>
+                    </template>
+
+                    <template x-if="groupPreviewGroupId && groupPreviewList.length > 0">
+                        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-sm font-semibold text-slate-900">
+                                    Status Grup: <span x-text="groupPreviewGroupName"></span>
+                                </h3>
+                                <div class="flex items-center gap-2 text-xs tabular-nums">
+                                    <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 font-medium text-emerald-800" x-text="'Hadir ' + groupPreviewStats.present"></span>
+                                    <span class="rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800" x-text="'Izin ' + groupPreviewStats.excused"></span>
+                                    <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700" x-text="'Belum ' + groupPreviewStats.pending"></span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto">
+                                <template x-for="gp in groupPreviewList" :key="gp.id">
+                                    <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs">
+                                        <div class="min-w-0">
+                                            <p class="font-semibold text-slate-900 truncate" x-text="gp.name"></p>
+                                            <p class="text-slate-500 truncate" x-text="gp.position_name"></p>
+                                        </div>
+                                        <div class="shrink-0 flex items-center gap-1.5">
+                                            <span
+                                                x-show="gp.status"
+                                                class="rounded-full px-2 py-0.5 font-medium"
+                                                :class="gp.status === 'present' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                                                x-text="gp.status === 'present' ? 'Hadir' : 'Izin'"
+                                            ></span>
+                                            <span x-show="!gp.status" class="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">Belum</span>
+                                            <button
+                                                x-show="nonTargetInfo && !gp.status"
+                                                type="button"
+                                                @click="recordNonTargetDelegate(gp)"
+                                                class="rounded bg-emerald-600 px-2 py-1 font-semibold text-white hover:bg-emerald-700"
+                                            >
+                                                Wakili
+                                            </button>
+                                        </div>
+                                    </div>
                                 </template>
                             </div>
                         </div>
@@ -276,11 +365,22 @@
                             class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                         >
 
+                        <select
+                            x-model="representedParticipantId"
+                            aria-label="Diwakili oleh peserta terdaftar"
+                            class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+                        >
+                            <option value="">Diwakili oleh peserta terdaftar (opsional)</option>
+                            <template x-for="dp in participants" :key="'del-' + dp.id">
+                                <option :value="dp.id" x-text="dp.name + ' (' + dp.position_name + ')'"></option>
+                            </template>
+                        </select>
+
                         <input
                             type="text"
                             x-model="representedBy"
                             aria-label="Catatan utusan"
-                            placeholder="Catatan utusan (opsional, misal: diwakili Bpk. X)"
+                            placeholder="Catatan utusan bebas (opsional, misal: diwakili Bpk. X)"
                             class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                         >
                     </div>

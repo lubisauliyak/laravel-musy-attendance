@@ -20,6 +20,7 @@ class Attendance extends Model
         'client_uuid',
         'scanned_at',
         'represented_by',
+        'represented_participant_id',
         'recorded_by',
     ];
 
@@ -48,5 +49,20 @@ class Attendance extends Model
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    public function representedParticipant(): BelongsTo
+    {
+        return $this->belongsTo(MeetingParticipant::class, 'represented_participant_id');
+    }
+
+    public function delegateLabel(): ?string
+    {
+        $delegate = $this->representedParticipant;
+        if ($delegate !== null) {
+            return "{$delegate->name} ({$delegate->position_name})";
+        }
+
+        return $this->represented_by;
     }
 }

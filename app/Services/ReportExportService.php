@@ -143,4 +143,91 @@ class ReportExportService
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
     }
+
+    public function exportAnnualMatrix(
+        int $year,
+        int $meetingTypeId,
+        ?int $groupId = null,
+        ?int $snapshotGroupId = null,
+        ?string $positionName = null,
+        ?string $search = null,
+        ?string $groupName = null,
+        ?string $meetingTypeName = null,
+    ): StreamedResponse {
+        $matrix = $this->attendanceReportService->getAnnualMatrix(
+            year: $year,
+            meetingTypeId: $meetingTypeId,
+            groupId: $groupId,
+            snapshotGroupId: $snapshotGroupId,
+            positionName: $positionName,
+            search: $search,
+        );
+
+        $slug = Str::slug($meetingTypeName ?? 'matriks-kehadiran');
+        $filename = "matriks-kehadiran-{$slug}-{$year}.xlsx";
+
+        return response()->streamDownload(function () use ($matrix, $year, $groupName, $meetingTypeName): void {
+            $writer = new Writer;
+            $writer->openToFile('php://output');
+
+            $writer->addRow(Row::fromValues(['Matriks Kehadiran Musyawarah']));
+            $writer->addRow(Row::fromValues(['Daerah / Grup', $groupName ?? 'Semua Daerah']));
+            $writer->addRow(Row::fromValues(['Jenis Musyawarah', $meetingTypeName ?? '-']));
+            $writer->addRow(Row::fromValues(['Tahun', (string) $year]));
+            $writer->addRow(Row::fromValues([]));
+
+            $header = ['No', 'Nama Peserta', 'Grup', 'Dapukan'];
+            foreach ($matrix['meetings'] as $m) {
+                $header[] = $m['label'];
+            }
+            array_push($header, 'H', 'I', 'TH', '% Hadir');
+            $writer->addRow(Row::fromValues($header));
+
+            foreach ($matrix['rows'] as $index => $row) {
+                $line = [
+                    $index + 1,
+                    $row['name'],
+                    $row['group_name'],
+                    $row['position_name'],
+                ];
+
+                foreach ($matrix['meetings'] as $m) {
+                    $cell = $row['cells'][$m['id']];
+                    $line[] = match ($cell['status']) {
+                        'hadir' => $cell['is_represented'] ? "H ({$cell['delegate_label']})" : 'H',
+                        'izin' => 'I',
+                        'tidak_hadir' => 'TH',
+                        default => '-',
+                    };
+                }
+
+                array_push(
+                    $line,
+                    $row['hadir'],
+                    $row['izin'],
+                    $row['tidak_hadir'],
+                    number_format($row['percentage'], 1).'%',
+                );
+
+                $writer->addRow(Row::fromValues($line));
+            }
+
+            $footer = ['', 'Total per Pertemuan', '', 'H/I/TH (%)'];
+            foreach ($matrix['meetings'] as $m) {
+                $footer[] = "{$m['hadir']}/{$m['izin']}/{$m['tidak_hadir']} (".number_format($m['percentage'], 0).'%)';
+            }
+            $grandHadir = array_sum(array_column($matrix['rows'], 'hadir'));
+            $grandIzin = array_sum(array_column($matrix['rows'], 'izin'));
+            $grandTidakHadir = array_sum(array_column($matrix['rows'], 'tidak_hadir'));
+            $grandTotal = array_sum(array_column($matrix['rows'], 'total'));
+            $grandPct = AttendanceReportService::calculatePercentage($grandHadir, $grandTotal);
+
+            array_push($footer, $grandHadir, $grandIzin, $grandTidakHadir, number_format($grandPct, 1).'%');
+            $writer->addRow(Row::fromValues($footer));
+
+            $writer->close();
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
 }

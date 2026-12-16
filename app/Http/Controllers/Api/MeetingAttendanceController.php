@@ -29,6 +29,7 @@ class MeetingAttendanceController extends Controller
 
         $query = MeetingParticipant::query()
             ->leftJoin('attendances', 'attendances.meeting_participant_id', '=', 'meeting_participants.id')
+            ->leftJoin('meeting_participants as delegate_mp', 'delegate_mp.id', '=', 'attendances.represented_participant_id')
             ->where('meeting_participants.meeting_id', $meeting->getKey())
             ->select([
                 'meeting_participants.id',
@@ -36,9 +37,13 @@ class MeetingAttendanceController extends Controller
                 'meeting_participants.name',
                 'meeting_participants.group_id',
                 'meeting_participants.group_name',
+                'meeting_participants.level',
                 'meeting_participants.position_name',
                 'attendances.status',
                 'attendances.represented_by',
+                'attendances.represented_participant_id',
+                'delegate_mp.name as delegate_name',
+                'delegate_mp.position_name as delegate_position_name',
             ]);
 
         if ($request->filled('group_id')) {
@@ -59,7 +64,26 @@ class MeetingAttendanceController extends Controller
 
         $participants = $query
             ->orderBy('meeting_participants.name')
-            ->get();
+            ->get()
+            ->map(static function (MeetingParticipant $row): array {
+                $delegateLabel = $row->delegate_name !== null
+                    ? "{$row->delegate_name} ({$row->delegate_position_name})"
+                    : $row->represented_by;
+
+                return [
+                    'id' => $row->id,
+                    'member_code' => $row->member_code,
+                    'name' => $row->name,
+                    'group_id' => $row->group_id,
+                    'group_name' => $row->group_name,
+                    'level' => $row->level,
+                    'position_name' => $row->position_name,
+                    'status' => $row->status,
+                    'represented_by' => $row->represented_by,
+                    'represented_participant_id' => $row->represented_participant_id,
+                    'delegate_label' => $delegateLabel,
+                ];
+            });
 
         $groups = DB::table('meeting_participants')
             ->where('meeting_id', $meeting->getKey())
@@ -95,6 +119,7 @@ class MeetingAttendanceController extends Controller
             'scanned_at' => ['nullable', 'date'],
             'device_now' => ['nullable', 'date'],
             'represented_by' => ['nullable', 'string', 'max:255'],
+            'represented_participant_id' => ['nullable', 'integer'],
         ]);
 
         /** @var User $user */
@@ -118,13 +143,18 @@ class MeetingAttendanceController extends Controller
                 'id' => $result['participant']->getKey(),
                 'member_code' => $result['participant']->member_code,
                 'name' => $result['participant']->name,
+                'group_id' => $result['participant']->group_id,
                 'group_name' => $result['participant']->group_name,
+                'level' => $result['participant']->level,
                 'position_name' => $result['participant']->position_name,
             ] : null,
             'attendance' => $result['attendance'] !== null ? [
                 'status' => $result['attendance']->status->value,
                 'represented_by' => $result['attendance']->represented_by,
+                'represented_participant_id' => $result['attendance']->represented_participant_id,
+                'delegate_label' => $result['attendance']->delegateLabel(),
             ] : null,
+            'non_target_participant' => $result['non_target_participant'] ?? null,
         ], $statusCode);
     }
 }

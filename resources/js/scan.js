@@ -33,6 +33,12 @@ window.musyScanner = function musyScanner(config) {
         filterPosition: '',
         searchQuery: '',
         representedBy: '',
+        representedParticipantId: '',
+        delegatePickerOpen: false,
+        delegateSearch: '',
+        nonTargetInfo: null,
+        groupPreviewGroupId: null,
+        groupPreviewGroupName: '',
         loadingData: false,
 
         cameraError: '',
@@ -218,6 +224,83 @@ window.musyScanner = function musyScanner(config) {
                 source: 'manual',
                 meeting_participant_id: participant.id,
                 represented_by: this.representedBy.trim() || null,
+                represented_participant_id: this.representedParticipantId ? Number(this.representedParticipantId) : null,
+                scanned_at: new Date().toISOString(),
+            });
+        },
+
+        get groupPreviewList() {
+            if (!this.groupPreviewGroupId) {
+                return [];
+            }
+
+            return this.participants.filter((p) => Number(p.group_id) === Number(this.groupPreviewGroupId));
+        },
+
+        get groupPreviewStats() {
+            const list = this.groupPreviewList;
+            const present = list.filter((p) => p.status === 'present').length;
+            const excused = list.filter((p) => p.status === 'excused').length;
+
+            return {
+                total: list.length,
+                present,
+                excused,
+                pending: list.length - present - excused,
+            };
+        },
+
+        get delegateTargetOptions() {
+            const currentId = this.banner?.participant?.id;
+            const q = this.delegateSearch.trim().toLowerCase();
+
+            return this.participants.filter((p) => {
+                if (currentId && p.id === currentId) {
+                    return false;
+                }
+                if (!q) {
+                    return true;
+                }
+
+                return (p.name || '').toLowerCase().includes(q)
+                    || (p.position_name || '').toLowerCase().includes(q)
+                    || (p.group_name || '').toLowerCase().includes(q);
+            });
+        },
+
+        recordDelegateForTarget(targetParticipant) {
+            const delegate = this.banner?.participant;
+            if (!delegate || this.submitting) {
+                return;
+            }
+
+            this.delegatePickerOpen = false;
+            this.delegateSearch = '';
+
+            this.submitAttendance({
+                client_uuid: generateUuid(),
+                status: 'present',
+                source: 'manual',
+                meeting_participant_id: targetParticipant.id,
+                represented_participant_id: delegate.id,
+                scanned_at: new Date().toISOString(),
+            });
+        },
+
+        recordNonTargetDelegate(targetParticipant) {
+            if (!this.nonTargetInfo || this.submitting) {
+                return;
+            }
+
+            const label = `${this.nonTargetInfo.name} (${this.nonTargetInfo.position_name})`;
+            this.nonTargetInfo = null;
+
+            this.submitAttendance({
+                client_uuid: generateUuid(),
+                status: 'present',
+                source: 'manual',
+                meeting_participant_id: targetParticipant.id,
+                represented_by: label,
                 scanned_at: new Date().toISOString(),
             });
         },
@@ -249,15 +332,32 @@ window.musyScanner = function musyScanner(config) {
                 const data = await res.json();
 
                 if (!res.ok) {
-                    this.showBanner('error', data.message || 'Presensi ditolak.');
+                    if (data.non_target_participant) {
+                        this.nonTargetInfo = data.non_target_participant;
+                        this.groupPreviewGroupId = data.non_target_participant.group_id;
+                        this.groupPreviewGroupName = data.non_target_participant.group_name;
+                        this.showBanner('info', `${data.non_target_participant.name} bukan target pertemuan.`);
+                    } else {
+                        this.nonTargetInfo = null;
+                        this.showBanner('error', data.message || 'Presensi ditolak.');
+                    }
+
                     return;
                 }
+
+                this.nonTargetInfo = null;
 
                 if (data.participant) {
                     const idx = this.participants.findIndex((p) => p.id === data.participant.id);
                     if (idx !== -1 && data.attendance) {
                         this.participants[idx].status = data.attendance.status;
                         this.participants[idx].represented_by = data.attendance.represented_by;
+                        this.participants[idx].represented_participant_id = data.attendance.represented_participant_id;
+                        this.participants[idx].delegate_label = data.attendance.delegate_label;
+                    }
+                    if (data.participant.group_id) {
+                        this.groupPreviewGroupId = data.participant.group_id;
+                        this.groupPreviewGroupName = data.participant.group_name;
                     }
                 }
 
@@ -268,6 +368,7 @@ window.musyScanner = function musyScanner(config) {
                 }
 
                 this.representedBy = '';
+                this.representedParticipantId = '';
             } catch {
                 this.failedRequest = payload;
                 this.showBanner('error', 'Gagal, ulangi.');

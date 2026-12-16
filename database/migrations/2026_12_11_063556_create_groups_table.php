@@ -18,6 +18,8 @@ return new class extends Migration
             $table->string('level', 30);
             $table->string('name', 150);
             $table->boolean('is_active')->default(true);
+            $table->boolean('is_calendar_public')->default(true);
+            $table->string('calendar_preview_password')->nullable();
             $table->timestamps();
 
             $table->index('parent_id');

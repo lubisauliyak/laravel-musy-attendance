@@ -1,6 +1,6 @@
 # DESIGN.md — Panduan UI/UX Halaman Non-Filament Musy
 
-Dokumen ini menjadi acuan tunggal (*single source of truth*) untuk seluruh halaman non-Filament di **Musy** (Landing Page, Kalender Musyawarah, Layar Scanner Presensi, dan Daftar Hadir Live) agar tampil seragam dengan panel admin Filament yang memakai **Emerald** sebagai warna utama.
+Dokumen ini menjadi acuan tunggal (*single source of truth*) untuk seluruh halaman non-Filament di **Musy** (Landing Page, Kalender Musyawarah, Layar Scanner Presensi, Daftar Hadir Live, dan Matriks Kehadiran Tahunan) agar tampil seragam dengan panel admin Filament yang memakai **Emerald** sebagai warna utama.
 
 ---
 
@@ -62,6 +62,7 @@ Jangan menukar makna warna status antarhalaman:
   - Landing Page: `max-w-6xl mx-auto px-4 sm:px-6`
   - Kalender Musyawarah: `max-w-6xl mx-auto px-4 sm:px-6 py-6`
   - Daftar Hadir Live: `max-w-5xl mx-auto px-4 py-5`
+  - Matriks Kehadiran Tahunan: `max-w-7xl mx-auto px-4 sm:px-6 py-6` (tabel matriks menggunakan wrapper *horizontal scroll* dengan kolom identitas *sticky* di kiri)
   - Layar Scanner (`/scan` & `/scan/{meeting}`): `max-w-xl mx-auto px-4 py-4` (fokus 1 kolom ergonomis untuk genggaman HP)
 - **Border Radius:**
   - Tombol, input, banner dalam kartu: `rounded-lg` (`8px`)
@@ -86,7 +87,8 @@ Jangan menukar makna warna status antarhalaman:
    - **Dark Neutral (khusus Aksi Cetak/Netral jika diperlukan):** Hindari memakai tombol hitam pekat untuk aksi utama; seragamkan ke `emerald-600` agar hirarki visual jelas.
 3. **Kartu (Card):** `bg-white border border-slate-200 rounded-xl p-4 sm:p-5`.
 4. **Input & Select:** `border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none`.
-5. **Mode Cetak (`print:`):** Khusus halaman Daftar Hadir Live, tombol navigasi, kotak filter, dan latar abu-abu wajib disembunyikan saat dicetak (`print:hidden`, `print:bg-white`, `print:border-slate-300`).
+5. **Mode Cetak (`print:`):** Khusus halaman Daftar Hadir Live dan Matriks Kehadiran Tahunan, tombol navigasi, kotak filter, dan latar abu-abu wajib disembunyikan saat dicetak (`print:hidden`, `print:bg-white`, `print:border-slate-300`).
+6. **Tabel Matriks Kehadiran (`P3-B`):** Header kolom pelaksanaan bulan menggunakan `sticky top-0 z-10 bg-slate-100`; kolom identitas kiri (`No`, `Nama`, `Dapukan`) menggunakan `sticky left-0 z-10 bg-white`; sel status memakai badge ringkas `tabular-nums` (`H` Emerald, `I` Amber, `TH` `red-100`/`red-800` atau `slate-100`/`slate-700`, `—` netral `text-slate-400`).
 
 ---
 

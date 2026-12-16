@@ -67,6 +67,7 @@ class MeetingParticipantsRelationManager extends RelationManager
                     }),
                 TextColumn::make('attendance.represented_by')
                     ->label('Catatan Utusan')
+                    ->state(fn (MeetingParticipant $record): ?string => $record->attendance?->delegateLabel())
                     ->placeholder('-'),
             ])
             ->recordActions([
@@ -83,12 +84,33 @@ class MeetingParticipantsRelationManager extends RelationManager
                         ->fillForm(fn (MeetingParticipant $record): array => [
                             'status' => $record->attendance?->status?->value ?? AttendanceStatus::Present->value,
                             'represented_by' => $record->attendance?->represented_by,
+                            'represented_participant_id' => $record->attendance?->represented_participant_id,
                         ])
                         ->schema([
                             Select::make('status')
                                 ->label('Status Baru')
                                 ->options(AttendanceStatus::class)
                                 ->required(),
+                            Select::make('represented_participant_id')
+                                ->label('Diwakili oleh (Peserta Terdaftar)')
+                                ->options(fn (MeetingParticipant $record): array => MeetingParticipant::query()
+                                    ->where('meeting_id', $record->meeting_id)
+                                    ->where('id', '!=', $record->getKey())
+                                    ->orderBy('name')
+                                    ->pluck('name', 'id')
+                                    ->all())
+                                ->searchable()
+                                ->nullable(),
+                            Select::make('represented_participant_id')
+                                ->label('Diwakili oleh (Peserta Terdaftar)')
+                                ->options(fn (MeetingParticipant $record): array => MeetingParticipant::query()
+                                    ->where('meeting_id', $record->meeting_id)
+                                    ->where('id', '!=', $record->getKey())
+                                    ->orderBy('name')
+                                    ->pluck('name', 'id')
+                                    ->all())
+                                ->searchable()
+                                ->nullable(),
                             TextInput::make('represented_by')
                                 ->label('Catatan Utusan (Opsional)')
                                 ->maxLength(255),
@@ -113,6 +135,7 @@ class MeetingParticipantsRelationManager extends RelationManager
                                 newStatus: AttendanceStatus::from((string) $data['status']),
                                 reason: (string) $data['reason'],
                                 representedBy: $data['represented_by'] ?? null,
+                                representedParticipantId: isset($data['represented_participant_id']) ? (int) $data['represented_participant_id'] : null,
                             );
 
                             Notification::make()

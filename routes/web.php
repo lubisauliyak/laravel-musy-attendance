@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\MeetingAttendanceController;
+use App\Http\Controllers\AttendanceMatrixController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GroupCalendarController;
 use App\Http\Controllers\LiveAttendanceController;
@@ -46,6 +47,7 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function (): void 
     Route::get('/api/scan-session/status', [ScannerAuthController::class, 'status'])->name('scan.session.status');
     Route::post('/api/scan-session/finalize-revoke', [ScannerAuthController::class, 'finalizeRevoke'])->name('scan.session.finalize-revoke');
     Route::get('/meetings/{meeting:uid}/live', LiveAttendanceController::class)->name('meetings.live');
+    Route::get('/reports/attendance-matrix', AttendanceMatrixController::class)->name('reports.attendance-matrix');
     Route::get('/attachments/{attachment:uid}', function (MeetingAttachment $attachment) {
         /** @var User $user */
         $user = Auth::user();

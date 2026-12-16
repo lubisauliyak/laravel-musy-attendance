@@ -20,6 +20,7 @@ return new class extends Migration
             $table->char('client_uuid', 36)->unique();
             $table->dateTime('scanned_at')->nullable();
             $table->string('represented_by', 255)->nullable();
+            $table->foreignId('represented_participant_id')->nullable()->constrained('meeting_participants')->nullOnDelete();
             $table->foreignId('recorded_by')->constrained('users')->restrictOnDelete();
             $table->timestamps();
 

@@ -13,7 +13,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table): void {
-            $table->foreignId('group_id')->nullable()->after('id')->constrained('groups')->restrictOnDelete();
+            $table->char('uid', 26)->unique()->after('id');
+            $table->foreignId('group_id')->nullable()->after('uid')->constrained('groups')->restrictOnDelete();
             $table->string('name', 150)->change();
             $table->string('email', 190)->change();
             $table->string('role', 30)->default(UserRole::Scanner->value)->after('password');
@@ -31,7 +32,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table): void {
             $table->dropForeign(['group_id']);
             $table->dropIndex(['group_id']);
-            $table->dropColumn(['group_id', 'role', 'is_active']);
+            $table->dropColumn(['uid', 'group_id', 'role', 'is_active']);
             $table->string('name', 255)->change();
             $table->string('email', 255)->change();
         });

@@ -260,4 +260,224 @@ class AttendanceReportService
             'history' => $history,
         ];
     }
+
+    /**
+     * Matriks kehadiran tahunan per Jenis Musyawarah berbasis snapshot.
+     *
+     * @return array{
+     *     meetings: list<array{id: int, uid: string, title: string, starts_at: string, label: string, total: int, hadir: int, izin: int, tidak_hadir: int, percentage: float}>,
+     *     rows: list<array{participant_id: int, name: string, position_name: string, group_id: int, group_name: string, sort_order: int, total: int, hadir: int, izin: int, tidak_hadir: int, percentage: float, cells: array<int, array{status: string, is_represented: bool, delegate_label: string|null}>}>,
+     *     filters: array{groups: list<array{id: int, name: string}>, positions: list<string>}
+     * }
+     */
+    public function getAnnualMatrix(
+        int $year,
+        int $meetingTypeId,
+        ?int $groupId = null,
+        ?int $snapshotGroupId = null,
+        ?string $positionName = null,
+        ?string $search = null,
+    ): array {
+        $meetings = Meeting::query()
+            ->where('status', MeetingStatus::Closed)
+            ->whereYear('starts_at', $year)
+            ->where('meeting_type_id', $meetingTypeId)
+            ->when($groupId !== null, fn ($q) => $q->where('group_id', $groupId))
+            ->orderBy('starts_at')
+            ->get(['id', 'uid', 'title', 'starts_at']);
+
+        if ($meetings->isEmpty()) {
+            return [
+                'meetings' => [],
+                'rows' => [],
+                'filters' => ['groups' => [], 'positions' => []],
+            ];
+        }
+
+        $meetingIds = $meetings->pluck('id')->all();
+
+        $snapshots = DB::table('meeting_participants as mp')
+            ->leftJoin('participants as p', 'p.id', '=', 'mp.participant_id')
+            ->leftJoin('positions as pos', 'pos.id', '=', 'p.position_id')
+            ->leftJoin('attendances as a', 'a.meeting_participant_id', '=', 'mp.id')
+            ->leftJoin('meeting_participants as delegate_mp', 'delegate_mp.id', '=', 'a.represented_participant_id')
+            ->whereIn('mp.meeting_id', $meetingIds)
+            ->select([
+                'mp.meeting_id',
+                'mp.participant_id',
+                'mp.name',
+                'mp.position_name',
+                'mp.group_id',
+                'mp.group_name',
+                DB::raw('COALESCE(pos.sort_order, 9999) as sort_order'),
+                'a.status',
+                'a.represented_by',
+                'a.represented_participant_id',
+                'delegate_mp.name as delegate_name',
+                'delegate_mp.position_name as delegate_position_name',
+            ])
+            ->get();
+
+        $snapshotsByMeeting = $snapshots->groupBy('meeting_id');
+        $activeMeetings = [];
+        $activeMeetingIds = [];
+
+        foreach ($meetings as $meeting) {
+            $mSnapshots = $snapshotsByMeeting->get($meeting->id);
+            if ($mSnapshots === null || $mSnapshots->isEmpty()) {
+                continue;
+            }
+
+            $total = $mSnapshots->count();
+            $hadir = $mSnapshots->where('status', AttendanceStatus::Present->value)->count();
+            $izin = $mSnapshots->where('status', AttendanceStatus::Excused->value)->count();
+
+            $activeMeetingIds[] = (int) $meeting->id;
+            $activeMeetings[] = [
+                'id' => (int) $meeting->id,
+                'uid' => (string) $meeting->uid,
+                'title' => (string) $meeting->title,
+                'starts_at' => $meeting->starts_at?->format('d M Y') ?? '-',
+                'label' => $meeting->starts_at?->locale('id')->translatedFormat('M (j)') ?? '-',
+                'total' => $total,
+                'hadir' => $hadir,
+                'izin' => $izin,
+                'tidak_hadir' => $total - $hadir - $izin,
+                'percentage' => self::calculatePercentage($hadir, $total),
+            ];
+        }
+
+        if ($activeMeetings === []) {
+            return [
+                'meetings' => [],
+                'rows' => [],
+                'filters' => ['groups' => [], 'positions' => []],
+            ];
+        }
+
+        $groupOptions = $snapshots
+            ->map(fn ($s): array => ['id' => (int) $s->group_id, 'name' => (string) $s->group_name])
+            ->unique('id')
+            ->sortBy('name')
+            ->values()
+            ->all();
+
+        $positionOptions = $snapshots
+            ->pluck('position_name')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        $rowsByParticipant = [];
+        foreach ($snapshots as $s) {
+            if (! in_array((int) $s->meeting_id, $activeMeetingIds, true)) {
+                continue;
+            }
+
+            $pid = (int) $s->participant_id;
+            if (! isset($rowsByParticipant[$pid])) {
+                $rowsByParticipant[$pid] = [
+                    'participant_id' => $pid,
+                    'name' => (string) $s->name,
+                    'position_name' => (string) $s->position_name,
+                    'group_id' => (int) $s->group_id,
+                    'group_name' => (string) $s->group_name,
+                    'sort_order' => (int) $s->sort_order,
+                    'cells' => [],
+                ];
+            }
+
+            $cellStatus = match ($s->status) {
+                AttendanceStatus::Present->value => 'hadir',
+                AttendanceStatus::Excused->value => 'izin',
+                default => 'tidak_hadir',
+            };
+
+            $delegateLabel = $s->delegate_name !== null
+                ? "{$s->delegate_name} ({$s->delegate_position_name})"
+                : ($s->represented_by !== null && $s->represented_by !== '' ? (string) $s->represented_by : null);
+
+            $rowsByParticipant[$pid]['cells'][(int) $s->meeting_id] = [
+                'status' => $cellStatus,
+                'is_represented' => $delegateLabel !== null,
+                'delegate_label' => $delegateLabel,
+            ];
+        }
+
+        $searchTerm = $search !== null ? mb_strtolower(trim($search)) : '';
+
+        $rows = [];
+        foreach ($rowsByParticipant as $row) {
+            if ($snapshotGroupId !== null && $row['group_id'] !== $snapshotGroupId) {
+                continue;
+            }
+            if ($positionName !== null && $positionName !== '' && $row['position_name'] !== $positionName) {
+                continue;
+            }
+            if ($searchTerm !== '' && ! str_contains(mb_strtolower($row['name']), $searchTerm)) {
+                continue;
+            }
+
+            $total = 0;
+            $hadir = 0;
+            $izin = 0;
+            $tidakHadir = 0;
+            $cells = [];
+
+            foreach ($activeMeetingIds as $mId) {
+                if (isset($row['cells'][$mId])) {
+                    $cell = $row['cells'][$mId];
+                    $total++;
+                    if ($cell['status'] === 'hadir') {
+                        $hadir++;
+                    } elseif ($cell['status'] === 'izin') {
+                        $izin++;
+                    } else {
+                        $tidakHadir++;
+                    }
+                    $cells[$mId] = $cell;
+                } else {
+                    $cells[$mId] = [
+                        'status' => 'not_invited',
+                        'is_represented' => false,
+                        'delegate_label' => null,
+                    ];
+                }
+            }
+
+            $rows[] = [
+                'participant_id' => $row['participant_id'],
+                'name' => $row['name'],
+                'position_name' => $row['position_name'],
+                'group_id' => $row['group_id'],
+                'group_name' => $row['group_name'],
+                'sort_order' => $row['sort_order'],
+                'total' => $total,
+                'hadir' => $hadir,
+                'izin' => $izin,
+                'tidak_hadir' => $tidakHadir,
+                'percentage' => self::calculatePercentage($hadir, $total),
+                'cells' => $cells,
+            ];
+        }
+
+        usort($rows, static function (array $a, array $b): int {
+            if ($a['sort_order'] !== $b['sort_order']) {
+                return $a['sort_order'] <=> $b['sort_order'];
+            }
+
+            return strcmp($a['name'], $b['name']);
+        });
+
+        return [
+            'meetings' => $activeMeetings,
+            'rows' => $rows,
+            'filters' => [
+                'groups' => $groupOptions,
+                'positions' => $positionOptions,
+            ],
+        ];
+    }
 }

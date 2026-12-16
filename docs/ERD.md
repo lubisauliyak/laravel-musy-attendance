@@ -214,7 +214,7 @@ erDiagram
     }
 ```
 
-**[P4] Fitur "mewakili" terstruktur:** akan menambah kolom baru di `attendances` (misalnya `represented_participant_id`, FK ke `meeting_participants`). Kolom `represented_by` dari P1 tetap berupa teks bebas dan tidak berubah artinya.
+**[P3-A / PRD-v3] Fitur "mewakili" terstruktur:** menambah kolom nullable `represented_participant_id` (`bigint unsigned`, FK ke `meeting_participants.id`, `nullOnDelete`) pada tabel `attendances` di atas skema P1–P2 (lihat [PRD-v3.md](PRD-v3.md#L97-L115)). Kolom `represented_by` dari P1 tetap berupa teks bebas dan tidak berubah artinya.
 
 **[P2] Perluasan `groups` (Kalender & Preview Publik):** menambah kolom `is_calendar_public` (`boolean`, default `true`) dan `calendar_preview_password` (`varchar(255)`, nullable, hash password) pada tabel `groups`.
 
@@ -229,7 +229,7 @@ Di MySQL semua berupa `varchar(30)`. Di aplikasi di-cast ke PHP Backed Enum.
 | Enum | Kolom | Nilai |
 |---|---|---|
 | `GroupLevel` | `groups.level`, `positions.level`, `meeting_participants.level` | `daerah`, `desa`, `kelompok` |
-| `UserRole` | `users.role` | `admin`, `scanner` (P3: `viewer`, `notulis`) |
+| `UserRole` | `users.role` | `admin`, `scanner`, `superadmin` *(P2-2.0; `viewer` dan `notulis` tetap ditunda per `PRD-v3`)* |
 | `MeetingStatus` | `meetings.status` | `draft`, `published`, `closed` |
 | `AttendanceStatus` | `attendances.status` | `hadir`, `izin` |
 | `AttendanceSource` | `attendances.source` | `qr`, `manual` |

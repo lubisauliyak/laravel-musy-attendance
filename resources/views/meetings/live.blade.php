@@ -198,7 +198,7 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3.5 text-slate-600">{{ $participant->represented_by ?? '-' }}</td>
+                                <td class="px-4 py-3.5 text-slate-600">{{ $participant->delegate_name !== null ? "{$participant->delegate_name} ({$participant->delegate_position_name})" : ($participant->represented_by ?? '-') }}</td>
                             </tr>
                         @empty
                             <tr>

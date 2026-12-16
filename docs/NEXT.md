@@ -143,9 +143,11 @@ Aturan konflik P2 memakai `scanned_at` (jam perangkat). Jam perangkat bisa salah
 
 ---
 
-## 3. Backlog Phase 3: Aktivasi Multi-Level
+## 3. Backlog Phase 3: Aktivasi Multi-Level (Ditunda oleh `PRD-v3.md`)
 
-Tujuan: desa dan kelompok mulai memakai Musy.
+> **Keputusan Edisi Daerah (`PRD-v3.md`):** Karena kebutuhan pengguna **admin desa/kelompok** belum ada, seluruh aktivasi multi-level di bawah ini **ditunda**. Sebagai gantinya, Phase 3 difokuskan khusus untuk **Admin Daerah** pada [PRD-v3.md](PRD-v3.md) (`P3-A`: Mewakili Terstruktur dan `P3-B`: Matriks Kehadiran Tahunan Non-Filament). Impor CSV/Excel via UI dan peran tambahan `viewer`/`notulis` ikut dilewati pada `PRD-v3.md`.
+
+Tujuan awal (saat multi-level diaktifkan nanti): desa dan kelompok mulai memakai Musy.
 
 | Item | Keterangan |
 |---|---|
@@ -182,18 +184,18 @@ Persyaratan awal:
 
 Diurutkan menurut kebutuhan yang kemungkinan muncul, bukan komitmen jadwal.
 
-| Item | Keterangan | Skema |
-|---|---|---|
-| **Mewakili terstruktur** | Jika peserta yang datang masih dalam grup target, layar presensi menawarkan "mewakili siapa" sehingga tidak perlu menunggu admin. | Kolom baru di `attendances` (misal `represented_participant_id`). `represented_by` dari P1 tetap teks bebas. |
-| **Kartu QR kustom** | Desain latar dan elemen kartu per grup, mirip `CardTemplate`. | Tabel template kartu. |
-| **QR bertanda tangan / berputar** | Mencegah QR difoto dan dipakai orang lain. | Kolom atau tabel token. |
-| **Dapukan ganda per peserta** | Hanya jika kebutuhan nyata muncul. | Tabel pivot `participant_position`. Mengubah cara snapshot dibuat. |
-| **Penyimpanan cloud** | Lampiran ke S3/R2. | Tidak ada, cukup konfigurasi disk. |
-| **Retensi dan arsip** | Memindahkan pertemuan lama ke arsip. | Kemungkinan `archived_at`. |
-| **Notifikasi undangan** | WhatsApp atau email. Butuh antrean sungguhan, sehingga `QUEUE_CONNECTION=sync` perlu ditinjau ulang. | Tabel notifikasi. |
-| **Token API multi-client** | Jika ada klien selain web. | Token. |
-| **Kegiatan selain musyawarah** | Pengajian, latihan, kerja bakti. Perlu keputusan apakah nama Musy tetap dipakai. | Kemungkinan jenis kegiatan. |
-| **Peninjauan Filament** | Jika panel admin terasa membatasi, ganti UI-nya. Logika di service class dipakai ulang. | Tidak ada |
+| Item | Keterangan | Skema | Status di `PRD-v3` |
+|---|---|---|---|
+| **Mewakili terstruktur** | Jika peserta yang datang masih dalam grup target, layar presensi menawarkan "mewakili siapa" sehingga tidak perlu menunggu admin. | Kolom baru di `attendances` (`represented_participant_id`). `represented_by` dari P1 tetap teks bebas. | **Dipindah ke `PRD-v3` (`P3-A`)** |
+| **Kartu QR kustom** | Desain latar dan elemen kartu per grup, mirip `CardTemplate`. | Tabel template kartu. | **Dilewati di v3** |
+| **QR bertanda tangan / berputar** | Mencegah QR difoto dan dipakai orang lain. | Kolom atau tabel token. | **Ditolak** (kartu QR cetak statis) |
+| **Dapukan ganda per peserta** | Hanya jika kebutuhan nyata muncul. | Tabel pivot `participant_position`. Mengubah cara snapshot dibuat. | Tetap di backlog |
+| **Penyimpanan cloud** | Lampiran ke S3/R2. | Tidak ada, cukup konfigurasi disk. | **Dilewati di v3** (disk privat hosting) |
+| **Retensi dan arsip** | Memindahkan pertemuan lama ke arsip. | Kemungkinan `archived_at`. | **Dilewati di v3** |
+| **Notifikasi undangan** | WhatsApp atau email. Butuh antrean sungguhan, sehingga `QUEUE_CONNECTION=sync` perlu ditinjau ulang. | Tabel notifikasi. | Tetap di backlog |
+| **Token API multi-client** | Jika ada klien selain web. | Token. | Tetap di backlog |
+| **Kegiatan selain musyawarah** | Pengajian, latihan, kerja bakti. Perlu keputusan apakah nama Musy tetap dipakai. | Kemungkinan jenis kegiatan. | Tetap di backlog |
+| **Peninjauan Filament** | Jika panel admin terasa membatasi, ganti UI-nya. Logika di service class dipakai ulang. | Tidak ada | Tetap di backlog |
 
 ---
 
@@ -220,6 +222,10 @@ Hal yang sengaja ditunda atau ditolak, supaya tidak dibahas ulang tanpa alasan b
 | Filament sebagai lapisan tipis, layar presensi di luar Filament. | Menghemat waktu CRUD, tetapi tetap bisa diganti. | P4 (peninjauan Filament). |
 | Tambah peserta terlewat pasca-`published` | `admin` (bukan `scanner`) boleh menambahkan peserta aktif dari master ke snapshot pertemuan `published` dengan log `meeting.participant_added`. | Jika ada kebutuhan pembatasan lebih lanjut di P3. |
 | Koreksi kehadiran pasca-`closed` | Semua `admin` dalam `GroupScope` pertemuan boleh mengoreksi status kehadiran setelah `closed` dengan alasan wajib (`attendance.corrected`). | Jika perlu pembatasan tingkat admin tertentu di P3. |
+| Penundaan aktivasi Admin Desa & Kelompok, Impor CSV, dan peran `viewer`/`notulis` (`PRD-v3`) | Kebutuhan admin desa/kelompok belum ada saat ini; Phase 3 difokuskan pada edisi Admin Daerah (`P3-A` & `P3-B`). | Saat kebutuhan admin desa nyata muncul di lapangan. |
+| Melewati Template Kartu QR kustom, Arsip pertemuan (`archived_at`), & Cloud S3/R2 (`PRD-v3`) | Kebutuhan daerah saat ini sudah tercukupi dengan kartu standar, daftar pertemuan utuh, dan disk privat shared hosting. | Jika kapasitas/kebutuhan operasional berubah. |
+| Menolak QR bertanda tangan / berputar (`PRD-v3`) | Kartu QR peserta dicetak fisik (statis) untuk pemakaian ulang lintas pertemuan sehingga QR berputar tidak kompatibel. | Tidak direncanakan. |
+| Matriks kehadiran bulanan per Jenis Musyawarah dibangun sebagai Blade non-Filament (`PRD-v3`) | Tabel matriks lintas kolom pertemuan bulanan + *sticky* kolom/header lebih ergonomis dan ramah cetak dibanding tabel Filament standar. | Tidak direncanakan. |
 
 ---
 

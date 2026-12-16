@@ -11,6 +11,7 @@ Musy membantu pencatatan kehadiran musyawarah secara cepat (scan QR atau pencari
 - **Kalender Musyawarah (`/calendar/{group:uid}`)**: Kalender bulanan per grup (grid desktop & agenda list mobile) dengan mode preview dasar dan proteksi password untuk notulensi/lampiran.
 - **Layar Presensi (`/scan`)**: Blade + Alpine.js + `html5-qrcode` + PWA (aset lokal via Vite + Tailwind v4, pemantauan koneksi `/api/ping`, antrean offline).
 - **Daftar Hadir Live (`/meetings/{meeting:uid}/live`)**: Ringkasan dan tabel kehadiran *real-time* (auto-refresh 75 detik) dengan tampilan cetak browser.
+- **Matriks Kehadiran Tahunan (`/reports/attendance-matrix`)**: Tabel matriks kehadiran per Jenis Musyawarah lintas pelaksanaan bulan dan filter tahun dengan kolom *sticky*, ekspor Excel, dan mode cetak lanskap.
 
 ## Tech Stack
 
@@ -52,10 +53,14 @@ vendor/bin/pint --test
 
 ## Dokumentasi Proyek
 
-- [PRD](docs/PRD.md) — Kebutuhan produk, alur pengguna, arsitektur, dan roadmap 4 fase
+- [PRD](docs/PRD.md) — Kebutuhan produk, alur pengguna, arsitektur Phase 1, dan roadmap 4 fase
+- [PRD v2](docs/PRD-v2.md) — Spesifikasi delta Phase 2 (`Superadmin`, rekap tahunan & ekspor, lampiran, kalender, mode offline, QR Auth Link)
+- [PRD v3](docs/PRD-v3.md) — Spesifikasi delta Phase 3 Edisi Khusus Admin Daerah (mewakili terstruktur & matriks kehadiran tahunan non-Filament)
 - [ERD](docs/ERD.md) — Skema database, enum, index, dan aturan integritas
-- [NEXT](docs/NEXT.md) — Backlog Phase 2–4, log keputusan, dan daftar pantau
+- [NEXT](docs/NEXT.md) — Backlog tunda, log keputusan, dan daftar pantau
 - [Todolist Phase 1](docs/TODOLIST-1/TODOLIST-1-1.md) — Checklist implementasi Phase 1 (`1-1` s.d. `1-8`)
 - [REV-1](docs/REV-1/TODOLIST.md) — Rencana perbaikan terintegrasi pasca-deploy Phase 1
+- [Todolist Phase 2](docs/TODOLIST-2/TODOLIST-2-1.md) — Checklist implementasi Phase 2 (`2-1` s.d. `2-3`)
+- [Todolist Phase 3](docs/TODOLIST-3/TODOLIST-3-1.md) — Checklist implementasi Phase 3 Edisi Daerah (`3-1` s.d. `3-2`)
 - [DESIGN](docs/DESIGN.md) — Panduan desain UI/UX halaman non-Filament (Emerald + Slate, tipografi, komponen)
 - [CONTENT](docs/CONTENT.md) — Inventaris konten, struktur, dan data contoh halaman non-Filament
