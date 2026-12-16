@@ -142,18 +142,20 @@
                         <button
                             type="button"
                             @click="loadParticipants()"
-                            class="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                            aria-label="Segarkan Data"
+                            title="Segarkan Data"
+                            class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-50 transition-colors"
                         >
-                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
-                            <span>Segarkan Data</span>
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
                         </button>
 
                         <a
                             href="{{ $backUrl }}"
-                            class="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                            aria-label="Kembali"
+                            title="Kembali"
+                            class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-50 transition-colors"
                         >
-                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
-                            <span>Kembali</span>
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
                         </a>
                     </div>
                 </div>

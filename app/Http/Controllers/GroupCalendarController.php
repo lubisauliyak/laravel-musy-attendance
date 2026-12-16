@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AttendanceStatus;
 use App\Enums\MeetingStatus;
 use App\Models\Group;
 use App\Models\Meeting;
@@ -12,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -23,7 +25,7 @@ class GroupCalendarController extends Controller
         $user = Auth::user();
         $isAuthorized = $user instanceof User
             && $user->is_active
-            && ($user->isSuperadmin() || in_array((int) $group->getKey(), $user->accessibleGroupIds(), true));
+            && ($user->isSuperadmin() || ($user->isAdmin() && in_array((int) $group->getKey(), $user->accessibleGroupIds(), true)));
 
         if (! $isAuthorized && ! $group->is_calendar_public) {
             abort(403, 'Preview kalender publik dinonaktifkan untuk grup ini.');
@@ -58,6 +60,35 @@ class GroupCalendarController extends Controller
 
         $ownMeetings = $ownQuery->get();
 
+        $attendanceStatsByMeeting = [];
+        if ($isUnlocked && $ownMeetings->isNotEmpty()) {
+            $present = AttendanceStatus::Present->value;
+            $excused = AttendanceStatus::Excused->value;
+            $stats = DB::table('meeting_participants as mp')
+                ->leftJoin('attendances as a', 'a.meeting_participant_id', '=', 'mp.id')
+                ->whereIn('mp.meeting_id', $ownMeetings->pluck('id')->all())
+                ->groupBy('mp.meeting_id')
+                ->select([
+                    'mp.meeting_id',
+                    DB::raw('COUNT(mp.id) as total_count'),
+                    DB::raw("SUM(CASE WHEN a.status = '{$present}' THEN 1 ELSE 0 END) as hadir_count"),
+                    DB::raw("SUM(CASE WHEN a.status = '{$excused}' THEN 1 ELSE 0 END) as izin_count"),
+                ])
+                ->get();
+
+            foreach ($stats as $row) {
+                $total = (int) $row->total_count;
+                $hadir = (int) $row->hadir_count;
+                $izin = (int) $row->izin_count;
+                $attendanceStatsByMeeting[(int) $row->meeting_id] = [
+                    'total' => $total,
+                    'hadir' => $hadir,
+                    'izin' => $izin,
+                    'tidak_hadir' => $total - $hadir - $izin,
+                ];
+            }
+        }
+
         $parentMeetings = collect();
         if ($group->parent_id !== null) {
             $parentMeetings = Meeting::withoutGlobalScopes()
@@ -70,7 +101,14 @@ class GroupCalendarController extends Controller
         }
 
         $events = $ownMeetings
-            ->map(fn (Meeting $m): array => $this->formatEvent($m, $group, $isAuthorized, $isUnlocked, false))
+            ->map(fn (Meeting $m): array => $this->formatEvent(
+                $m,
+                $group,
+                $isAuthorized,
+                $isUnlocked,
+                false,
+                $attendanceStatsByMeeting[(int) $m->getKey()] ?? null,
+            ))
             ->merge(
                 $parentMeetings->map(fn (Meeting $m): array => $this->formatEvent($m, $group, $isAuthorized, false, true))
             )
@@ -143,6 +181,7 @@ class GroupCalendarController extends Controller
     }
 
     /**
+     * @param  array{total: int, hadir: int, izin: int, tidak_hadir: int}|null  $attendanceStats
      * @return array<string, mixed>
      */
     private function formatEvent(
@@ -151,6 +190,7 @@ class GroupCalendarController extends Controller
         bool $isAuthorized,
         bool $isUnlocked,
         bool $isParentReference,
+        ?array $attendanceStats = null,
     ): array {
         $startsAt = $meeting->starts_at?->timezone('Asia/Jakarta');
         $endsAt = $meeting->ends_at?->timezone('Asia/Jakarta');
@@ -170,11 +210,13 @@ class GroupCalendarController extends Controller
             'status_color' => $meeting->status->getColor(),
             'date' => $startsAt?->format('Y-m-d') ?? '',
             'starts_at_iso' => $startsAt?->toIso8601String() ?? '',
+            'start_time_label' => $startsAt?->format('H:i') ?? '',
             'time_label' => trim(($startsAt?->format('H:i') ?? '').($endsAt ? ' - '.$endsAt->format('H:i') : '')),
             'date_label' => $startsAt?->translatedFormat('d M Y') ?? '-',
             'location' => $meeting->location ?? '-',
             'admin_url' => $canOpenAdmin ? url("/admin/meetings/{$meeting->uid}") : null,
             'can_view_details' => $showDetails,
+            'attendance_summary' => $showDetails ? $attendanceStats : null,
             'has_minutes' => filled($meeting->minutes),
             'minutes' => $showDetails ? $meeting->minutes : null,
             'attachments_count' => $isParentReference ? 0 : $meeting->attachments->count(),

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Groups\Pages;
 
 use App\Filament\Concerns\HasResourceBreadcrumbs;
 use App\Filament\Resources\Groups\GroupResource;
+use App\Filament\Resources\Groups\RelationManagers\ParticipantsRelationManager;
 use App\Models\Group;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -12,6 +13,7 @@ use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -25,31 +27,18 @@ class ViewGroup extends ViewRecord
 
     protected static string $resource = GroupResource::class;
 
-    public function hasCombinedRelationManagerTabsWithContent(): bool
-    {
-        return true;
-    }
-
-    public function getContentTabLabel(): ?string
-    {
-        return 'Informasi Umum';
-    }
-
     /**
-     * @return array<string, string>
+     * @return array<class-string>
      */
-    protected function getRelationBreadcrumbLabels(): array
+    public function getRelationManagers(): array
     {
-        return [
-            'participants' => 'Peserta',
-        ];
+        return [];
     }
 
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make()
-                ->visible(fn (): bool => blank($this->activeRelationManager)),
+            EditAction::make(),
         ];
     }
 
@@ -89,7 +78,18 @@ class ViewGroup extends ViewRecord
                                     ])
                                     ->columns(2),
                             ]),
-                        Tab::make('Pengaturan Grup')
+                        Tab::make('Peserta')
+                            ->badge(fn (Group $record): int => $record->participants()->count())
+                            ->schema([
+                                Livewire::make(
+                                    ParticipantsRelationManager::class,
+                                    fn (Group $record): array => [
+                                        'ownerRecord' => $record,
+                                        'pageClass' => static::class,
+                                    ],
+                                ),
+                            ]),
+                        Tab::make('Pengaturan')
                             ->schema([
                                 Section::make('Pengaturan Kalender & Preview Publik')
                                     ->description('Kelola akses preview kalender tanpa login dan password untuk melihat notulensi serta mengunduh lampiran.')

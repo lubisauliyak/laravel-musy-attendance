@@ -69,10 +69,11 @@
 
                 <a
                     href="{{ $backUrl }}"
-                    class="inline-flex items-center justify-center gap-2 min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    aria-label="Kembali"
+                    title="Kembali"
+                    class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-                    <span>Kembali</span>
                 </a>
             </div>
         </header>

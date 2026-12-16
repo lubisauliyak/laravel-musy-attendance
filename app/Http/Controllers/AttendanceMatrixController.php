@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\GroupLevel;
+use App\Filament\Resources\MeetingTypes\MeetingTypeResource;
 use App\Models\Group;
 use App\Models\MeetingType;
 use App\Models\User;
@@ -46,7 +47,7 @@ class AttendanceMatrixController extends Controller
         $meetingTypes = MeetingType::query()
             ->when($selectedGroupId !== null, fn ($q) => $q->where('group_id', $selectedGroupId))
             ->orderBy('name')
-            ->get(['id', 'name', 'group_id']);
+            ->get(['id', 'uid', 'name', 'group_id']);
 
         if ($request->filled('meeting_type_id')) {
             $requestedMtId = (int) $request->input('meeting_type_id');
@@ -99,6 +100,15 @@ class AttendanceMatrixController extends Controller
         $selectedGroup = $selectedGroupId !== null ? Group::query()->find($selectedGroupId, ['id', 'name']) : null;
         $selectedMeetingType = $selectedMeetingTypeId !== null ? $meetingTypes->firstWhere('id', $selectedMeetingTypeId) : null;
 
+        $isLocked = $request->boolean('locked') && $selectedMeetingType !== null;
+        $backUrl = $isLocked
+            ? MeetingTypeResource::getUrl('view', [
+                'record' => $selectedMeetingType,
+                'relation' => 'meetings',
+            ])
+            : url('/admin');
+        $backLabel = $isLocked ? 'Kembali ke Jenis Musyawarah' : 'Kembali ke Admin';
+
         return view('reports.attendance-matrix', [
             'matrix' => $matrix,
             'year' => $year,
@@ -113,6 +123,9 @@ class AttendanceMatrixController extends Controller
             'positionName' => $positionName,
             'search' => $search,
             'isSuperadmin' => $user->isSuperadmin(),
+            'isLocked' => $isLocked,
+            'backUrl' => $backUrl,
+            'backLabel' => $backLabel,
         ]);
     }
 }

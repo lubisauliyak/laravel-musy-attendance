@@ -60,11 +60,12 @@
                     <span>Cetak</span>
                 </button>
                 <a
-                    href="{{ url('/admin') }}"
-                    class="min-h-10 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                    href="{{ $backUrl }}"
+                    aria-label="{{ $backLabel }}"
+                    title="{{ $backLabel }}"
+                    class="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-                    <span>Kembali ke Admin</span>
                 </a>
             </div>
         </div>
@@ -73,8 +74,15 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-4">
         {{-- Bar Filter --}}
         <form method="GET" action="{{ route('reports.attendance-matrix') }}" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3 print:hidden">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                @if ($isSuperadmin)
+            @if ($isLocked)
+                <input type="hidden" name="locked" value="1">
+                <input type="hidden" name="meeting_type_id" value="{{ $selectedMeetingTypeId }}">
+                @if ($selectedGroupId)
+                    <input type="hidden" name="group_id" value="{{ $selectedGroupId }}">
+                @endif
+            @endif
+            <div class="grid grid-cols-1 sm:grid-cols-2 {{ $isLocked ? 'lg:grid-cols-3' : 'lg:grid-cols-5' }} gap-3">
+                @if ($isSuperadmin && ! $isLocked)
                     <div>
                         <label for="group_id" class="block text-xs font-medium text-slate-600 mb-1">Daerah / Grup</label>
                         <select
@@ -90,20 +98,22 @@
                     </div>
                 @endif
 
-                <div>
-                    <label for="meeting_type_id" class="block text-xs font-medium text-slate-600 mb-1">Jenis Musyawarah</label>
-                    <select
-                        id="meeting_type_id"
-                        name="meeting_type_id"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
-                    >
-                        @forelse ($meetingTypes as $mt)
-                            <option value="{{ $mt->id }}" @selected((int) $selectedMeetingTypeId === (int) $mt->id)>{{ $mt->name }}</option>
-                        @empty
-                            <option value="">Belum ada Jenis Musyawarah</option>
-                        @endforelse
-                    </select>
-                </div>
+                @if (! $isLocked)
+                    <div>
+                        <label for="meeting_type_id" class="block text-xs font-medium text-slate-600 mb-1">Jenis Musyawarah</label>
+                        <select
+                            id="meeting_type_id"
+                            name="meeting_type_id"
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+                        >
+                            @forelse ($meetingTypes as $mt)
+                                <option value="{{ $mt->id }}" @selected((int) $selectedMeetingTypeId === (int) $mt->id)>{{ $mt->name }}</option>
+                            @empty
+                                <option value="">Belum ada Jenis Musyawarah</option>
+                            @endforelse
+                        </select>
+                    </div>
+                @endif
 
                 <div>
                     <label for="year" class="block text-xs font-medium text-slate-600 mb-1">Tahun</label>
@@ -165,7 +175,7 @@
                         Terapkan Filter
                     </button>
                     <a
-                        href="{{ route('reports.attendance-matrix', array_filter(['group_id' => $isSuperadmin ? $selectedGroupId : null, 'meeting_type_id' => $selectedMeetingTypeId, 'year' => $year])) }}"
+                        href="{{ route('reports.attendance-matrix', array_filter(['locked' => $isLocked ? 1 : null, 'group_id' => ($isSuperadmin || $isLocked) ? $selectedGroupId : null, 'meeting_type_id' => $selectedMeetingTypeId, 'year' => $year])) }}"
                         class="min-h-10 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
                     >
                         Reset

@@ -21,6 +21,9 @@ class MeetingsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->header(fn () => view('filament.components.meeting-type-matrix-card', [
+                'meetingType' => $this->getOwnerRecord(),
+            ]))
             ->defaultSort('starts_at', 'desc')
             ->columns([
                 TextColumn::make('title')

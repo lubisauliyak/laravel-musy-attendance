@@ -160,5 +160,11 @@ class AttendanceMatrixTest extends TestCase
             ->get(route('reports.attendance-matrix', ['meeting_type_id' => $mt->id, 'year' => 2026, 'export' => 'xlsx']))
             ->assertOk()
             ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $this->actingAs($admin)
+            ->get(route('reports.attendance-matrix', ['meeting_type_id' => $mt->id, 'year' => 2026, 'locked' => 1]))
+            ->assertOk()
+            ->assertSee('Kembali ke Jenis Musyawarah')
+            ->assertDontSee('id="meeting_type_id"', false);
     }
 }

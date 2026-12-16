@@ -80,11 +80,11 @@ Jangan menukar makna warna status antarhalaman:
    - Latar `bg-white border-b border-slate-200`.
    - Kiri: Judul halaman/pertemuan + sub-info singkat (nama grup / status online / nama user).
    - Kanan: Tombol aksi sekunder (`Kembali`, `Keluar`, `Cetak`, `Segarkan Data`) tersusun rapi dan tidak menumpuk sempit di layar kecil (`flex-wrap gap-2`).
-2. **Tombol:**
-   - **Primary:** `bg-emerald-600 text-white hover:bg-emerald-700 font-semibold rounded-lg`
-   - **Secondary (Outline):** `bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium rounded-lg`
-   - **Action Semantic (Scanner):** Hadir = `bg-emerald-700 text-white`, Izin = `bg-amber-600 text-white`.
-   - **Dark Neutral (khusus Aksi Cetak/Netral jika diperlukan):** Hindari memakai tombol hitam pekat untuk aksi utama; seragamkan ke `emerald-600` agar hirarki visual jelas.
+2. **Tombol (3 Tipe Standar):**
+   - **Icon-Only Button (Ikon saja + `title` tooltip + `aria-label`):** Untuk aksi navigasi/utilitas universal di ruang sempit (`chevron_left`, `chevron_right`, `close`, `refresh`, `arrow_back` di header). Wajib menggunakan `Material Symbols Outlined` dan ukuran sentuh minimal `min-h-10 min-w-10` (atau `min-h-11 min-w-11` di mobile/scanner).
+   - **Icon + Label Button:** Untuk aksi utama/ekspor/fitur penting di header (`Ekspor Excel` `table_view`, `Cetak` `print`, `Masukkan Password Preview` `lock`, `Unduh Data` `download`).
+   - **Label-Only Button:** Untuk aksi formulir & keputusan cepat di dalam kartu/tabel (`Hadir`, `Izin`, `Wakili`, `Terapkan Filter`, `Reset`, `Buka`, `Batal`).
+   - **Warna Tombol:** Primary `bg-emerald-600 text-white hover:bg-emerald-700 font-semibold rounded-lg`; Secondary `bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium rounded-lg`; Semantic Scanner Hadir = `bg-emerald-700 text-white`, Izin = `bg-amber-600 text-white`.
 3. **Kartu (Card):** `bg-white border border-slate-200 rounded-xl p-4 sm:p-5`.
 4. **Input & Select:** `border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none`.
 5. **Mode Cetak (`print:`):** Khusus halaman Daftar Hadir Live dan Matriks Kehadiran Tahunan, tombol navigasi, kotak filter, dan latar abu-abu wajib disembunyikan saat dicetak (`print:hidden`, `print:bg-white`, `print:border-slate-300`).
