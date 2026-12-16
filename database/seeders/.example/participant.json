@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Ahmad Contoh",
+    "group": "DAERAH CONTOH",
+    "group_level": "daerah",
+    "position": "Ketua",
+    "position_level": "daerah",
+    "is_active": true
+  },
+  {
+    "name": "Budi Contoh",
+    "group": "DESA UTARA",
+    "group_level": "desa",
+    "position": "Ketua",
+    "position_level": "desa",
+    "is_active": true
+  },
+  {
+    "name": "Citra Contoh",
+    "group": "KELOMPOK 1",
+    "group_level": "kelompok",
+    "position": "Ketua",
+    "position_level": "kelompok",
+    "is_active": true
+  }
+]

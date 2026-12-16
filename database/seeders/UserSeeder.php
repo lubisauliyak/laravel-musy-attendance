@@ -34,25 +34,33 @@ class UserSeeder extends Seeder
 
         DB::transaction(function () use ($items): void {
             foreach ($items as $index => $item) {
+                $role = UserRole::from((string) $item['role']);
                 $groupName = trim((string) ($item['group'] ?? ''));
-                $groupLevel = GroupLevel::from((string) ($item['group_level'] ?? GroupLevel::Daerah->value));
+                $rawGroupLevel = trim((string) ($item['group_level'] ?? ''));
 
-                $group = Group::query()
-                    ->where('name', $groupName)
-                    ->where('level', $groupLevel)
-                    ->first();
+                $groupId = null;
+                if ($role !== UserRole::Superadmin || $groupName !== '') {
+                    $groupLevel = GroupLevel::from($rawGroupLevel !== '' ? $rawGroupLevel : GroupLevel::Daerah->value);
 
-                if ($group === null) {
-                    throw new RuntimeException("Grup '{$groupName}' ({$groupLevel->value}) tidak ditemukan pada baris user #{$index}.");
+                    $group = Group::query()
+                        ->where('name', $groupName)
+                        ->where('level', $groupLevel)
+                        ->first();
+
+                    if ($group === null) {
+                        throw new RuntimeException("Grup '{$groupName}' ({$groupLevel->value}) tidak ditemukan pada baris user #{$index}.");
+                    }
+
+                    $groupId = $group->getKey();
                 }
 
                 User::withoutGlobalScope(GroupScope::class)->firstOrCreate(
                     ['email' => trim((string) $item['email'])],
                     [
-                        'group_id' => $group->getKey(),
+                        'group_id' => $groupId,
                         'name' => trim((string) $item['name']),
                         'password' => Hash::make((string) $item['password']),
-                        'role' => UserRole::from((string) $item['role']),
+                        'role' => $role,
                         'is_active' => (bool) ($item['is_active'] ?? true),
                     ]
                 );
