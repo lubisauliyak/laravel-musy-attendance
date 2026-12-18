@@ -165,6 +165,7 @@ class AttendanceMatrixTest extends TestCase
             ->get(route('reports.attendance-matrix', ['meeting_type_id' => $mt->id, 'year' => 2026, 'locked' => 1]))
             ->assertOk()
             ->assertSee('Kembali ke Jenis Musyawarah')
+            ->assertSee('tab=musyawarah', false)
             ->assertDontSee('id="meeting_type_id"', false);
     }
 }

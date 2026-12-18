@@ -104,7 +104,7 @@ class AttendanceMatrixController extends Controller
         $backUrl = $isLocked
             ? MeetingTypeResource::getUrl('view', [
                 'record' => $selectedMeetingType,
-                'relation' => 'meetings',
+                'tab' => 'musyawarah',
             ])
             : url('/admin');
         $backLabel = $isLocked ? 'Kembali ke Jenis Musyawarah' : 'Kembali ke Admin';

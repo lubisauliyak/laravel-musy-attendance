@@ -3,8 +3,15 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\Groups\GroupResource;
+use App\Filament\Resources\Meetings\MeetingResource;
+use App\Filament\Resources\MeetingTypes\MeetingTypeResource;
+use App\Filament\Resources\Participants\ParticipantResource;
+use App\Filament\Resources\Positions\PositionResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Group;
+use App\Models\Meeting;
+use App\Models\MeetingType;
+use App\Models\Participant;
 use App\Models\Position;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -94,5 +101,74 @@ class MasterDataResourcesTest extends TestCase
         $this->assertContains($childAdmin->getKey(), $ids);
         $this->assertNotContains($peerAdmin->getKey(), $ids);
         $this->assertNotContains($otherAdmin->getKey(), $ids);
+    }
+
+    public function test_resource_view_pages_use_consistent_tabs_sections_and_native_components(): void
+    {
+        $daerah = Group::factory()->daerah()->create();
+        $admin = User::factory()->admin()->create(['group_id' => $daerah->getKey()]);
+        $position = Position::factory()->create(['group_id' => $daerah->getKey()]);
+        $participant = Participant::factory()->create([
+            'group_id' => $daerah->getKey(),
+            'position_id' => $position->getKey(),
+        ]);
+        $meetingType = MeetingType::factory()->create(['group_id' => $daerah->getKey()]);
+        $meeting = Meeting::factory()->create([
+            'group_id' => $daerah->getKey(),
+            'meeting_type_id' => $meetingType->getKey(),
+            'created_by' => $admin->getKey(),
+        ]);
+
+        $this->actingAs($admin);
+
+        $this->get(GroupResource::getUrl('view', ['record' => $daerah]))
+            ->assertOk()
+            ->assertSee('Informasi Umum')
+            ->assertSee('Informasi Utama')
+            ->assertSee('Status & Lingkup')
+            ->assertSee('Peserta')
+            ->assertSee('Pengaturan');
+
+        $this->get(GroupResource::getUrl('view', ['record' => $daerah, 'tab' => 'pengaturan']))
+            ->assertOk()
+            ->assertSee('Pengaturan Kalender & Preview Publik')
+            ->assertSee('Link Dasar (Jadwal Saja)')
+            ->assertSee(route('calendar.show', ['group' => $daerah]), false);
+
+        $this->get(PositionResource::getUrl('view', ['record' => $position]))
+            ->assertOk()
+            ->assertSee('Informasi Umum')
+            ->assertSee('Informasi Utama')
+            ->assertSee('Status & Lingkup')
+            ->assertSee('Peserta');
+
+        $this->get(ParticipantResource::getUrl('view', ['record' => $participant]))
+            ->assertOk()
+            ->assertSee('Informasi Umum')
+            ->assertSee('Informasi Utama')
+            ->assertSee('Status & Lingkup')
+            ->assertSee('Kehadiran Musyawarah');
+
+        $this->get(MeetingTypeResource::getUrl('view', ['record' => $meetingType]))
+            ->assertOk()
+            ->assertSee('Informasi Umum')
+            ->assertSee('Peserta')
+            ->assertSee('Musyawarah')
+            ->assertDontSee('Peserta Musyawarah');
+
+        $this->get(MeetingTypeResource::getUrl('view', ['record' => $meetingType, 'tab' => 'musyawarah']))
+            ->assertOk()
+            ->assertSee('Rekap Kehadiran')
+            ->assertSee('Buka Matriks Kehadiran')
+            ->assertSee('Daftar Musyawarah');
+
+        $this->get('/admin/attendance-matrix')
+            ->assertNotFound();
+
+        $this->get(MeetingResource::getUrl('view', ['record' => $meeting]))
+            ->assertOk()
+            ->assertSee('Informasi Umum')
+            ->assertSee('Kehadiran Peserta')
+            ->assertSee('Log');
     }
 }

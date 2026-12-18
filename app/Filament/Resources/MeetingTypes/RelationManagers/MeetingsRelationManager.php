@@ -2,8 +2,12 @@
 
 namespace App\Filament\Resources\MeetingTypes\RelationManagers;
 
+use App\Enums\MeetingStatus;
+use App\Filament\Resources\Meetings\MeetingResource;
+use App\Models\Meeting;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,10 +25,9 @@ class MeetingsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->header(fn () => view('filament.components.meeting-type-matrix-card', [
-                'meetingType' => $this->getOwnerRecord(),
-            ]))
+            ->heading('Daftar Musyawarah')
             ->defaultSort('starts_at', 'desc')
+            ->recordUrl(fn (Meeting $record): string => MeetingResource::getUrl('view', ['record' => $record]))
             ->columns([
                 TextColumn::make('title')
                     ->label('Judul')
@@ -40,6 +43,11 @@ class MeetingsRelationManager extends RelationManager
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge(),
+            ])
+            ->filters([
+                SelectFilter::make('status')
+                    ->label('Status')
+                    ->options(MeetingStatus::class),
             ]);
     }
 }

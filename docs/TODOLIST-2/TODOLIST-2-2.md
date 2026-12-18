@@ -62,7 +62,7 @@ Dokumen eksekusi untuk **Sub-Milestone P2-B** sesuai [PRD-v2.md](../PRD-v2.md) (
 
 ## 4. Pengujian Otomatis & Verifikasi
 
-- [ ] **Feature Tests:**
+- [x] **Feature Tests:**
   - [x] `MeetingAttachmentTest`: upload file valid, tolak file > 3 MB / MIME terlarang, unduh via `/attachments/{uid}` sesuai `GroupScope` (tolak lintas daerah), dan tercatat di `audit_logs`.
   - [x] `MeetingScheduleConflictTest`: deteksi irisan jadwal di grup yang sama, tidak terpicu untuk grup lain, dan admin tetap bisa menyimpan meski ada warning.
   - [x] `MeetingCalendarTest`: uji mode auth (lihat `Draft` sendiri/children & hanya `Published` parent + link `ViewMeeting`), uji preview publik (toggle on/off, tanpa password hanya jadwal dasar tanpa notulensi/lampiran, dengan password bisa lihat notulensi & unduh lampiran grup sendiri/children, tidak membuka induk).

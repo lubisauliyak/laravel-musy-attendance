@@ -48,29 +48,41 @@ class ViewParticipant extends ViewRecord
                     ->persistTabInQueryString('tab')
                     ->tabs([
                         Tab::make('Informasi Umum')
+                            ->id('informasi-umum')
                             ->schema([
-                                Section::make('Informasi Peserta')
+                                Section::make('Informasi Utama')
                                     ->schema([
                                         TextEntry::make('member_code')
                                             ->label('Kode Peserta')
                                             ->copyable(),
                                         TextEntry::make('name')
                                             ->label('Nama'),
+                                    ])
+                                    ->columns(2),
+                                Section::make('Status & Lingkup')
+                                    ->schema([
                                         TextEntry::make('group.name')
-                                            ->label('Grup'),
+                                            ->label('Grup')
+                                            ->placeholder('-'),
                                         TextEntry::make('position.name')
-                                            ->label('Dapukan'),
+                                            ->label('Dapukan')
+                                            ->placeholder('-'),
                                         IconEntry::make('is_active')
                                             ->label('Aktif')
                                             ->boolean(),
+                                        TextEntry::make('created_at')
+                                            ->label('Dibuat Pada')
+                                            ->dateTime('d M Y H:i', 'Asia/Jakarta'),
                                         TextEntry::make('deleted_at')
                                             ->label('Dihapus Pada')
                                             ->dateTime('d M Y H:i', 'Asia/Jakarta')
-                                            ->placeholder('-'),
+                                            ->placeholder('-')
+                                            ->visible(fn (Participant $record): bool => $record->trashed()),
                                     ])
                                     ->columns(2),
                             ]),
                         Tab::make('Kehadiran Musyawarah')
+                            ->id('kehadiran-musyawarah')
                             ->schema([
                                 Section::make('Ringkasan Kehadiran')
                                     ->schema([

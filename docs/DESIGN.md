@@ -78,8 +78,8 @@ Jangan menukar makna warna status antarhalaman:
 
 1. **Header Bar (Non-Landing):**
    - Latar `bg-white border-b border-slate-200`.
-   - Kiri: Judul halaman/pertemuan + sub-info singkat (nama grup / status online / nama user).
-   - Kanan: Tombol aksi sekunder (`Kembali`, `Keluar`, `Cetak`, `Segarkan Data`) tersusun rapi dan tidak menumpuk sempit di layar kecil (`flex-wrap gap-2`).
+   - Kiri: Tombol *icon-only* `arrow_back` (bila halaman memiliki aksi kembali) diikuti judul halaman/pertemuan + sub-info singkat (nama grup / status online / nama user).
+   - Kanan: Tombol aksi halaman (`Ekspor Excel`, `Cetak`, `Unduh Data`, `Segarkan Data`) tersusun rapi dan tidak menumpuk sempit di layar kecil (`flex-wrap gap-2`).
 2. **Tombol (3 Tipe Standar):**
    - **Icon-Only Button (Ikon saja + `title` tooltip + `aria-label`):** Untuk aksi navigasi/utilitas universal di ruang sempit (`chevron_left`, `chevron_right`, `close`, `refresh`, `arrow_back` di header). Wajib menggunakan `Material Symbols Outlined` dan ukuran sentuh minimal `min-h-10 min-w-10` (atau `min-h-11 min-w-11` di mobile/scanner).
    - **Icon + Label Button:** Untuk aksi utama/ekspor/fitur penting di header (`Ekspor Excel` `table_view`, `Cetak` `print`, `Masukkan Password Preview` `lock`, `Unduh Data` `download`).
@@ -98,3 +98,16 @@ Saat membuat desain per halaman di Google Stitch:
 - Gunakan murni utilitas **Tailwind CSS** (tanpa library komponen eksternal seperti MUI/Bootstrap).
 - Jangan tambahkan elemen fiktif (seperti kolom pencarian global di navbar, notifikasi lonceng, toggle dark mode, atau grafik analitik) yang tidak tercantum di `docs/CONTENT.md`.
 - Pastikan teks dan tombol tetap menggunakan **Bahasa Indonesia** sesuai naskah di `docs/CONTENT.md`.
+
+---
+
+## 7. Konvensi Panel Admin Filament (Native Filament)
+
+Seluruh halaman dan komponen di Panel Admin (`/admin`) wajib dikembangkan **100% menggunakan komponen native Filament** (tanpa custom Blade/HTML yang meniru komponen Filament agar konsisten di light/dark mode dan setiap rilis Filament):
+
+- **Tab View Infolist:** Halaman detail resource dengan multi-tab (`ViewGroup`, `ViewPosition`, `ViewParticipant`, `ViewMeetingType`, `ViewMeeting`) diseragamkan menggunakan `Tabs::make()->persistTabInQueryString('tab')` di dalam Infolist (bukan campuran tab mengambang dan section tabs). Relasi dirender di dalam `Tab` via `Livewire::make(...RelationManager::class)`.
+- **Struktur Section `Informasi Umum`:** Resource Data Master (`Grup`, `Dapukan`, `Peserta`, `Jenis Musyawarah`, `Pengguna`) memisahkan field ke dalam dua section yang konsisten:
+  - **Informasi Utama:** Identitas inti entitas (nama, kode/urutan, judul bawaan, jumlah peserta).
+  - **Status & Lingkup:** Lingkup hierarki (`Tingkat`, `Induk`/`Grup`, `Dapukan`), status aktif (`Aktif`), serta timestamp (`Dibuat Pada` / `Dihapus Pada` dalam zona waktu `Asia/Jakarta`).
+- **Aksi Kontekstual & Link URL:** Aksi pengaturan diletakkan kontekstual pada entry terkait (mis. `belowContent`) agar tidak menumpuk di header section; link URL publik yang bisa diklik memakai warna semantik `info` (biru) disertai ikon URL dan aksi salin terpisah.
+- **Aksi Laporan Eksternal (Non-Filament):** Tautan dari tab resource ke halaman laporan non-Filament (seperti `Rekap Kehadiran` → `Buka Matriks Kehadiran` pada tab `Musyawarah` di `ViewMeetingType`) menggunakan `Section` header-only native Filament (`heading`, `description`, `headerActions`), bukan diletakkan di header tabel relasi dan bukan custom Blade.

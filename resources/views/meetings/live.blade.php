@@ -33,7 +33,16 @@
     <main class="max-w-5xl mx-auto px-4 py-5 flex flex-col gap-5 print:p-0 print:gap-4">
         {{-- 1. Header Pertemuan --}}
         <header class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:border-0 print:shadow-none print:p-0">
-            <div class="flex flex-col gap-1.5 min-w-0">
+            <div class="flex items-start gap-3 min-w-0">
+                <a
+                    href="{{ $backUrl }}"
+                    aria-label="Kembali"
+                    title="Kembali"
+                    class="inline-flex items-center justify-center min-h-11 min-w-11 shrink-0 rounded-lg border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-50 transition-colors print:hidden"
+                >
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                </a>
+                <div class="flex flex-col gap-1.5 min-w-0">
                 <div class="flex flex-wrap items-center gap-2.5">
                     <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">{{ $meeting->title }}</h1>
                     <span
@@ -55,6 +64,7 @@
                 <p class="text-xs text-slate-500 print:hidden">
                     Memperbarui otomatis setiap 75 detik
                 </p>
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5 print:hidden shrink-0">
@@ -66,15 +76,6 @@
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
                     <span>Cetak</span>
                 </button>
-
-                <a
-                    href="{{ $backUrl }}"
-                    aria-label="Kembali"
-                    title="Kembali"
-                    class="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-50 transition-colors"
-                >
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-                </a>
             </div>
         </header>
 

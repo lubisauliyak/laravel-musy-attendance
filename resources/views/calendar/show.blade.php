@@ -65,20 +65,32 @@
     >
         {{-- Header & Toolbar --}}
         <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <h1 class="text-xl font-bold tracking-tight text-slate-900">Kalender Musyawarah</h1>
-                    <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">{{ $group->name }}</span>
+            <div class="flex items-start gap-3">
+                @if ($isAuthorized)
+                    <a
+                        href="{{ url('/admin') }}"
+                        aria-label="Kembali ke Admin"
+                        title="Kembali ke Admin"
+                        class="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+                    >
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                    </a>
+                @endif
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl font-bold tracking-tight text-slate-900">Kalender Musyawarah</h1>
+                        <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">{{ $group->name }}</span>
+                    </div>
+                    <p class="mt-1 text-sm text-slate-600">
+                        @if ($isAuthorized)
+                            Mode Admin (akses penuh grup &amp; turunan)
+                        @elseif ($isUnlocked)
+                            Mode Preview Lengkap (notulensi &amp; lampiran terbuka)
+                        @else
+                            Mode Preview Dasar (jadwal musyawarah)
+                        @endif
+                    </p>
                 </div>
-                <p class="mt-1 text-sm text-slate-600">
-                    @if ($isAuthorized)
-                        Mode Admin (akses penuh grup &amp; turunan)
-                    @elseif ($isUnlocked)
-                        Mode Preview Lengkap (notulensi &amp; lampiran terbuka)
-                    @else
-                        Mode Preview Dasar (jadwal musyawarah)
-                    @endif
-                </p>
             </div>
 
             <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">

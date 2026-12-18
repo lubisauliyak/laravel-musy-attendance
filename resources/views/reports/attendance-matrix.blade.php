@@ -31,15 +31,25 @@
 <body class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased print:bg-white">
     <header class="bg-white border-b border-slate-200 print:border-slate-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-0">
-                <h1 class="text-lg sm:text-xl font-bold text-slate-900">Matriks Kehadiran Musyawarah</h1>
-                <p class="text-sm text-slate-600 mt-0.5">
-                    {{ $selectedGroup?->name ?? 'Semua Daerah' }}
-                    @if ($selectedMeetingType)
-                        · {{ $selectedMeetingType->name }}
-                    @endif
-                    · Tahun <span class="tabular-nums">{{ $year }}</span>
-                </p>
+            <div class="flex items-start gap-3 min-w-0">
+                <a
+                    href="{{ $backUrl }}"
+                    aria-label="{{ $backLabel }}"
+                    title="{{ $backLabel }}"
+                    class="min-h-10 min-w-10 shrink-0 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-50 transition-colors print:hidden"
+                >
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                </a>
+                <div class="min-w-0">
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900">Matriks Kehadiran Musyawarah</h1>
+                    <p class="text-sm text-slate-600 mt-0.5">
+                        {{ $selectedGroup?->name ?? 'Semua Daerah' }}
+                        @if ($selectedMeetingType)
+                            · {{ $selectedMeetingType->name }}
+                        @endif
+                        · Tahun <span class="tabular-nums">{{ $year }}</span>
+                    </p>
+                </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 print:hidden">
                 @if ($selectedMeetingTypeId)
@@ -59,14 +69,6 @@
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>
                     <span>Cetak</span>
                 </button>
-                <a
-                    href="{{ $backUrl }}"
-                    aria-label="{{ $backLabel }}"
-                    title="{{ $backLabel }}"
-                    class="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-50 transition-colors"
-                >
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-                </a>
             </div>
         </div>
     </header>

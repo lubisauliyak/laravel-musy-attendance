@@ -6,6 +6,8 @@ use App\Enums\MeetingStatus;
 use App\Enums\UserRole;
 use App\Filament\Concerns\HasResourceBreadcrumbs;
 use App\Filament\Resources\Meetings\MeetingResource;
+use App\Filament\Resources\Meetings\RelationManagers\AuditLogsRelationManager;
+use App\Filament\Resources\Meetings\RelationManagers\MeetingParticipantsRelationManager;
 use App\Models\Meeting;
 use App\Models\MeetingAttachment;
 use App\Models\ScannerSession;
@@ -24,7 +26,10 @@ use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
@@ -42,140 +47,160 @@ class ViewMeeting extends ViewRecord
         return parent::resolveRecord($key)->loadMissing(['attachments.uploader']);
     }
 
-    public function hasCombinedRelationManagerTabsWithContent(): bool
-    {
-        return true;
-    }
-
-    public function getContentTabLabel(): ?string
-    {
-        return 'Informasi Umum';
-    }
-
     /**
-     * @return array<string, string>
+     * @return array<class-string>
      */
-    protected function getRelationBreadcrumbLabels(): array
+    public function getRelationManagers(): array
     {
-        return [
-            'participants' => 'Kehadiran Peserta',
-            'logs' => 'Log',
-        ];
+        return [];
     }
 
     public function infolist(Schema $schema): Schema
     {
         return $schema
             ->components([
-                Section::make('Informasi Utama')
+                Tabs::make('meeting_tabs')
                     ->columnSpanFull()
-                    ->schema([
-                        TextEntry::make('title')
-                            ->label('Judul Pertemuan'),
-                        TextEntry::make('status')
-                            ->label('Status')
-                            ->badge(),
-                        TextEntry::make('group.name')
-                            ->label('Grup Penyelenggara'),
-                        TextEntry::make('location')
-                            ->label('Lokasi')
-                            ->placeholder('-'),
-                        TextEntry::make('starts_at')
-                            ->label('Waktu Mulai')
-                            ->dateTime('d M Y H:i', 'Asia/Jakarta'),
-                        TextEntry::make('ends_at')
-                            ->label('Waktu Selesai')
-                            ->dateTime('d M Y H:i', 'Asia/Jakarta')
-                            ->placeholder('-'),
-                        TextEntry::make('meeting_participants_count')
-                            ->label('Jumlah Peserta Snapshot')
-                            ->state(fn (Meeting $record): int => $record->meetingParticipants()->count()),
-                    ])
-                    ->columns(2),
-                Section::make('Agenda')
-                    ->columnSpanFull()
-                    ->schema([
-                        RepeatableEntry::make('agendas')
-                            ->label('Agenda Pertemuan')
+                    ->persistTabInQueryString('tab')
+                    ->tabs([
+                        Tab::make('Informasi Umum')
+                            ->id('informasi-umum')
                             ->schema([
-                                TextEntry::make('title')
-                                    ->label('Judul'),
-                                TextEntry::make('description')
-                                    ->label('Keterangan')
-                                    ->placeholder('-'),
-                            ])
-                            ->columnSpanFull(),
-                    ]),
-                Section::make('Notulensi')
-                    ->columnSpanFull()
-                    ->schema([
-                        TextEntry::make('minutes')
-                            ->label('Notulensi')
-                            ->placeholder('Belum ada notulensi.')
-                            ->formatStateUsing(static fn (?string $state): HtmlString => new HtmlString(nl2br(e((string) $state))))
-                            ->columnSpanFull(),
-                    ]),
-                Section::make('Lampiran Notulensi')
-                    ->columnSpanFull()
-                    ->headerActions([
-                        Action::make('upload_attachment')
-                            ->label('Unggah Lampiran')
-                            ->icon(Heroicon::OutlinedPaperClip)
-                            ->form([
-                                FileUpload::make('file')
-                                    ->label('File Lampiran (Maks 3 MB)')
-                                    ->storeFiles(false)
-                                    ->required(),
-                            ])
-                            ->action(function (Meeting $record, array $data, MeetingAttachmentService $service): void {
-                                /** @var User $actor */
-                                $actor = Auth::user();
-                                $service->upload($record, $data['file'], $actor);
-
-                                Notification::make()
-                                    ->success()
-                                    ->title('Lampiran berhasil diunggah.')
-                                    ->send();
-                            }),
-                    ])
-                    ->schema([
-                        RepeatableEntry::make('attachments')
-                            ->label('')
-                            ->schema([
-                                TextEntry::make('original_name')
-                                    ->label('Nama File'),
-                                TextEntry::make('size_bytes')
-                                    ->label('Ukuran')
-                                    ->formatStateUsing(fn (int $state): string => number_format($state / 1024, 1).' KB'),
-                                TextEntry::make('uploader.name')
-                                    ->label('Diunggah Oleh')
-                                    ->placeholder('-'),
-                                TextEntry::make('uid')
-                                    ->label('Aksi')
-                                    ->formatStateUsing(fn (): string => 'Unduh')
-                                    ->url(fn (MeetingAttachment $record): string => route('attachments.download', ['attachment' => $record]), shouldOpenInNewTab: true)
-                                    ->badge()
-                                    ->color('primary')
-                                    ->suffixAction(
-                                        Action::make('delete_attachment')
-                                            ->label('Hapus')
-                                            ->icon(Heroicon::OutlinedTrash)
-                                            ->color('danger')
-                                            ->requiresConfirmation()
-                                            ->action(function (MeetingAttachment $record, MeetingAttachmentService $service): void {
+                                Section::make('Informasi Utama')
+                                    ->columnSpanFull()
+                                    ->schema([
+                                        TextEntry::make('title')
+                                            ->label('Judul Pertemuan'),
+                                        TextEntry::make('status')
+                                            ->label('Status')
+                                            ->badge(),
+                                        TextEntry::make('group.name')
+                                            ->label('Grup Penyelenggara'),
+                                        TextEntry::make('location')
+                                            ->label('Lokasi')
+                                            ->placeholder('-'),
+                                        TextEntry::make('starts_at')
+                                            ->label('Waktu Mulai')
+                                            ->dateTime('d M Y H:i', 'Asia/Jakarta'),
+                                        TextEntry::make('ends_at')
+                                            ->label('Waktu Selesai')
+                                            ->dateTime('d M Y H:i', 'Asia/Jakarta')
+                                            ->placeholder('-'),
+                                        TextEntry::make('meeting_participants_count')
+                                            ->label('Jumlah Peserta Snapshot')
+                                            ->state(fn (Meeting $record): int => $record->meetingParticipants()->count()),
+                                    ])
+                                    ->columns(2),
+                                Section::make('Agenda')
+                                    ->columnSpanFull()
+                                    ->schema([
+                                        RepeatableEntry::make('agendas')
+                                            ->label('Agenda Pertemuan')
+                                            ->schema([
+                                                TextEntry::make('title')
+                                                    ->label('Judul'),
+                                                TextEntry::make('description')
+                                                    ->label('Keterangan')
+                                                    ->placeholder('-'),
+                                            ])
+                                            ->columnSpanFull(),
+                                    ]),
+                                Section::make('Notulensi')
+                                    ->columnSpanFull()
+                                    ->schema([
+                                        TextEntry::make('minutes')
+                                            ->label('Notulensi')
+                                            ->placeholder('Belum ada notulensi.')
+                                            ->formatStateUsing(static fn (?string $state): HtmlString => new HtmlString(nl2br(e((string) $state))))
+                                            ->columnSpanFull(),
+                                    ]),
+                                Section::make('Lampiran Notulensi')
+                                    ->columnSpanFull()
+                                    ->headerActions([
+                                        Action::make('upload_attachment')
+                                            ->label('Unggah Lampiran')
+                                            ->icon(Heroicon::OutlinedPaperClip)
+                                            ->form([
+                                                FileUpload::make('file')
+                                                    ->label('File Lampiran (Maks 3 MB)')
+                                                    ->storeFiles(false)
+                                                    ->required(),
+                                            ])
+                                            ->action(function (Meeting $record, array $data, MeetingAttachmentService $service): void {
                                                 /** @var User $actor */
                                                 $actor = Auth::user();
-                                                $service->delete($record, $actor);
+                                                $service->upload($record, $data['file'], $actor);
 
                                                 Notification::make()
                                                     ->success()
-                                                    ->title('Lampiran dihapus.')
+                                                    ->title('Lampiran berhasil diunggah.')
                                                     ->send();
-                                            })
-                                    ),
-                            ])
-                            ->columns(4)
-                            ->columnSpanFull(),
+                                            }),
+                                    ])
+                                    ->schema([
+                                        RepeatableEntry::make('attachments')
+                                            ->label('')
+                                            ->schema([
+                                                TextEntry::make('original_name')
+                                                    ->label('Nama File'),
+                                                TextEntry::make('size_bytes')
+                                                    ->label('Ukuran')
+                                                    ->formatStateUsing(fn (int $state): string => number_format($state / 1024, 1).' KB'),
+                                                TextEntry::make('uploader.name')
+                                                    ->label('Diunggah Oleh')
+                                                    ->placeholder('-'),
+                                                TextEntry::make('uid')
+                                                    ->label('Aksi')
+                                                    ->formatStateUsing(fn (): string => 'Unduh')
+                                                    ->url(fn (MeetingAttachment $record): string => route('attachments.download', ['attachment' => $record]), shouldOpenInNewTab: true)
+                                                    ->badge()
+                                                    ->color('primary')
+                                                    ->suffixAction(
+                                                        Action::make('delete_attachment')
+                                                            ->label('Hapus')
+                                                            ->icon(Heroicon::OutlinedTrash)
+                                                            ->color('danger')
+                                                            ->requiresConfirmation()
+                                                            ->action(function (MeetingAttachment $record, MeetingAttachmentService $service): void {
+                                                                /** @var User $actor */
+                                                                $actor = Auth::user();
+                                                                $service->delete($record, $actor);
+
+                                                                Notification::make()
+                                                                    ->success()
+                                                                    ->title('Lampiran dihapus.')
+                                                                    ->send();
+                                                            })
+                                                    ),
+                                            ])
+                                            ->columns(4)
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
+                        Tab::make('Kehadiran Peserta')
+                            ->id('kehadiran-peserta')
+                            ->badge(fn (Meeting $record): int => $record->meetingParticipants()->count())
+                            ->schema([
+                                Livewire::make(
+                                    MeetingParticipantsRelationManager::class,
+                                    fn (Meeting $record): array => [
+                                        'ownerRecord' => $record,
+                                        'pageClass' => static::class,
+                                    ],
+                                ),
+                            ]),
+                        Tab::make('Log')
+                            ->id('log')
+                            ->badge(fn (Meeting $record): int => $record->auditLogs()->count())
+                            ->schema([
+                                Livewire::make(
+                                    AuditLogsRelationManager::class,
+                                    fn (Meeting $record): array => [
+                                        'ownerRecord' => $record,
+                                        'pageClass' => static::class,
+                                    ],
+                                ),
+                            ]),
                     ]),
             ]);
     }
@@ -183,8 +208,7 @@ class ViewMeeting extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make()
-                ->visible(fn (): bool => blank($this->activeRelationManager)),
+            EditAction::make(),
             ActionGroup::make([
                 Action::make('open_scanner')
                     ->label('Buka Scanner')
@@ -333,7 +357,7 @@ class ViewMeeting extends ViewRecord
 
                         return redirect(MeetingResource::getUrl('edit', ['record' => $cloned]));
                     }),
-            ])->visible(fn (): bool => blank($this->activeRelationManager)),
+            ]),
         ];
     }
 }

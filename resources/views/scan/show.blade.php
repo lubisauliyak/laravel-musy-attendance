@@ -90,7 +90,16 @@
             {{-- Header Scanner Aktif --}}
             <header class="bg-white border-b border-slate-200">
                 <div class="max-w-xl lg:max-w-5xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                    <div class="flex flex-col gap-1 min-w-0">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <a
+                            href="{{ $backUrl }}"
+                            aria-label="Kembali"
+                            title="Kembali"
+                            class="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-50 transition-colors"
+                        >
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                        </a>
+                        <div class="flex flex-col gap-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <span
                                 role="status"
@@ -116,6 +125,7 @@
 
                         <h1 class="text-lg font-bold text-slate-900 truncate">{{ $meeting->title }}</h1>
                         <p class="text-sm text-slate-600">{{ $meeting->group?->name }}</p>
+                        </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -148,15 +158,6 @@
                         >
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
                         </button>
-
-                        <a
-                            href="{{ $backUrl }}"
-                            aria-label="Kembali"
-                            title="Kembali"
-                            class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-700 hover:bg-slate-50 transition-colors"
-                        >
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-                        </a>
                     </div>
                 </div>
             </header>

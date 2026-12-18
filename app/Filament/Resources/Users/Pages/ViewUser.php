@@ -49,7 +49,7 @@ class ViewUser extends ViewRecord
                             ->boolean(),
                         TextEntry::make('created_at')
                             ->label('Dibuat Pada')
-                            ->dateTime('d M Y H:i'),
+                            ->dateTime('d M Y H:i', 'Asia/Jakarta'),
                     ])
                     ->columns(2),
             ]);
