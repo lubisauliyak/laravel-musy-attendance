@@ -118,3 +118,15 @@ Keputusan arsitektur: Menu sidebar **`Peserta`** ([ParticipantResource.php](../.
   - Toggle `Status Aktif` diberi `inline(false)` agar label sejajar rapi di atas toggle.
 - [x] **Filter Grup Peserta ([ParticipantsRelationManager.php](../../app/Filament/Resources/MeetingTypes/RelationManagers/ParticipantsRelationManager.php)):**
   - Gunakan `Group::dropdownOptions(onlyActive: false)`.
+
+---
+
+## 10. Penyempurnaan Form Create/Edit & Infolist `ViewMeeting`
+
+- [x] **Sembunyikan Relation Manager di `EditMeeting` ([EditMeeting.php](../../app/Filament/Resources/Meetings/Pages/EditMeeting.php)):**
+  - Override `getRelationManagers(): array { return []; }` agar tidak duplikat dengan tab di `ViewMeeting`.
+- [x] **Sembunyikan Section `Notulensi` saat Create ([MeetingForm.php](../../app/Filament/Resources/Meetings/Schemas/MeetingForm.php)):**
+  - Tambahkan `->visible(fn (?Meeting $record): bool => $record !== null)` pada section `Notulensi`.
+- [x] **Aksi per Section di `ViewMeeting` ([ViewMeeting.php](../../app/Filament/Resources/Meetings/Pages/ViewMeeting.php)):**
+  - Pindahkan `EditAction` ke `headerActions` pada section **`Informasi Utama`**.
+  - Tambahkan button **`Ubah`** (modal) dan icon button **`Salin`** pada section **`Agenda`** (format daftar bernomor) dan **`Notulensi`**.

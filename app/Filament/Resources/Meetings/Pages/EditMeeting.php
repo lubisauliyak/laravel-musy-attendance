@@ -19,6 +19,14 @@ class EditMeeting extends EditRecord
     protected static string $resource = MeetingResource::class;
 
     /**
+     * @return array<class-string>
+     */
+    public function getRelationManagers(): array
+    {
+        return [];
+    }
+
+    /**
      * @return array<int|string, string>
      */
     public function getBreadcrumbs(): array

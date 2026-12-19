@@ -20,8 +20,10 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -35,6 +37,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Js;
 
 class ViewMeeting extends ViewRecord
 {
@@ -79,6 +82,9 @@ class ViewMeeting extends ViewRecord
                             ->schema([
                                 Section::make('Informasi Utama')
                                     ->columnSpanFull()
+                                    ->headerActions([
+                                        EditAction::make(),
+                                    ])
                                     ->schema([
                                         TextEntry::make('title')
                                             ->label('Judul Pertemuan'),
@@ -104,6 +110,76 @@ class ViewMeeting extends ViewRecord
                                     ->columns(2),
                                 Section::make('Agenda')
                                     ->columnSpanFull()
+                                    ->headerActions([
+                                        Action::make('copy_agendas')
+                                            ->label('Salin Agenda')
+                                            ->tooltip('Salin Agenda')
+                                            ->iconButton()
+                                            ->icon(Heroicon::OutlinedClipboardDocument)
+                                            ->color('gray')
+                                            ->visible(fn (Meeting $record): bool => $record->agendas()->exists())
+                                            ->alpineClickHandler(function (Meeting $record): string {
+                                                $lines = $record->agendas()
+                                                    ->orderBy('sort_order')
+                                                    ->get(['title', 'description'])
+                                                    ->values()
+                                                    ->map(static function ($agenda, int $index): string {
+                                                        $no = $index + 1;
+                                                        $line = "{$no}. {$agenda->title}";
+                                                        if (filled($agenda->description)) {
+                                                            $line .= "\n   {$agenda->description}";
+                                                        }
+
+                                                        return $line;
+                                                    })
+                                                    ->implode("\n");
+
+                                                return 'window.navigator.clipboard.writeText('.Js::from($lines).'); $tooltip("Disalin", { theme: $store.theme, timeout: 2000 })';
+                                            }),
+                                        Action::make('edit_agendas')
+                                            ->label('Ubah')
+                                            ->icon(Heroicon::OutlinedPencilSquare)
+                                            ->visible(fn (Meeting $record): bool => $record->status !== MeetingStatus::Closed)
+                                            ->fillForm(fn (Meeting $record): array => [
+                                                'agendas' => $record->agendas()
+                                                    ->orderBy('sort_order')
+                                                    ->get(['title', 'description'])
+                                                    ->map(static fn ($agenda): array => [
+                                                        'title' => $agenda->title,
+                                                        'description' => $agenda->description,
+                                                    ])
+                                                    ->all(),
+                                            ])
+                                            ->form([
+                                                Repeater::make('agendas')
+                                                    ->label('Agenda Pertemuan')
+                                                    ->schema([
+                                                        TextInput::make('title')
+                                                            ->label('Judul Agenda')
+                                                            ->required()
+                                                            ->maxLength(200),
+                                                        Textarea::make('description')
+                                                            ->label('Keterangan')
+                                                            ->rows(2),
+                                                    ])
+                                                    ->columnSpanFull(),
+                                            ])
+                                            ->action(function (Meeting $record, array $data): void {
+                                                $record->agendas()->delete();
+                                                foreach (array_values($data['agendas'] ?? []) as $index => $item) {
+                                                    $record->agendas()->create([
+                                                        'title' => (string) $item['title'],
+                                                        'description' => $item['description'] ?? null,
+                                                        'sort_order' => $index + 1,
+                                                    ]);
+                                                }
+
+                                                Notification::make()
+                                                    ->success()
+                                                    ->title('Agenda berhasil diperbarui.')
+                                                    ->send();
+                                            }),
+                                    ])
                                     ->schema([
                                         RepeatableEntry::make('agendas')
                                             ->label('Agenda Pertemuan')
@@ -118,6 +194,38 @@ class ViewMeeting extends ViewRecord
                                     ]),
                                 Section::make('Notulensi')
                                     ->columnSpanFull()
+                                    ->headerActions([
+                                        Action::make('copy_minutes')
+                                            ->label('Salin Notulensi')
+                                            ->tooltip('Salin Notulensi')
+                                            ->iconButton()
+                                            ->icon(Heroicon::OutlinedClipboardDocument)
+                                            ->color('gray')
+                                            ->visible(fn (Meeting $record): bool => filled($record->minutes))
+                                            ->alpineClickHandler(fn (Meeting $record): string => 'window.navigator.clipboard.writeText('.Js::from((string) $record->minutes).'); $tooltip("Disalin", { theme: $store.theme, timeout: 2000 })'),
+                                        Action::make('edit_minutes')
+                                            ->label('Ubah')
+                                            ->icon(Heroicon::OutlinedPencilSquare)
+                                            ->fillForm(fn (Meeting $record): array => [
+                                                'minutes' => $record->minutes,
+                                            ])
+                                            ->form([
+                                                Textarea::make('minutes')
+                                                    ->label('Notulensi (Teks Polos)')
+                                                    ->rows(6)
+                                                    ->columnSpanFull(),
+                                            ])
+                                            ->action(function (Meeting $record, array $data): void {
+                                                $record->update([
+                                                    'minutes' => $data['minutes'] ?? null,
+                                                ]);
+
+                                                Notification::make()
+                                                    ->success()
+                                                    ->title('Notulensi berhasil diperbarui.')
+                                                    ->send();
+                                            }),
+                                    ])
                                     ->schema([
                                         TextEntry::make('minutes')
                                             ->label('Notulensi')
@@ -219,7 +327,6 @@ class ViewMeeting extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
             ActionGroup::make([
                 Action::make('open_scanner')
                     ->label('Buka Scanner')

@@ -154,6 +154,7 @@ class MeetingForm
                     ]),
                 Section::make('Notulensi')
                     ->columnSpanFull()
+                    ->visible(fn (?Meeting $record): bool => $record !== null)
                     ->collapsible()
                     ->collapsed(fn (?Meeting $record): bool => $record === null || blank($record->minutes))
                     ->schema([
