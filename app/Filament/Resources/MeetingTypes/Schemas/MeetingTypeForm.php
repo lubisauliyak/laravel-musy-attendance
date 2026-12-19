@@ -2,11 +2,12 @@
 
 namespace App\Filament\Resources\MeetingTypes\Schemas;
 
+use App\Enums\GroupLevel;
+use App\Models\Group;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 class MeetingTypeForm
@@ -17,20 +18,17 @@ class MeetingTypeForm
             ->components([
                 Select::make('group_id')
                     ->label('Grup Pemilik')
-                    ->relationship(
-                        name: 'group',
-                        titleAttribute: 'name',
-                        modifyQueryUsing: function (Builder $query): Builder {
-                            $user = Auth::user();
-                            $ids = $user !== null && method_exists($user, 'accessibleGroupIds')
-                                ? $user->accessibleGroupIds()
-                                : [];
+                    ->options(function (): array {
+                        $user = Auth::user();
+                        $ids = $user !== null && method_exists($user, 'accessibleGroupIds')
+                            ? $user->accessibleGroupIds()
+                            : [];
 
-                            return $query
-                                ->where('is_active', true)
-                                ->when($ids !== [], fn (Builder $q): Builder => $q->whereIn('id', $ids));
-                        }
-                    )
+                        return Group::dropdownOptions(
+                            levels: [GroupLevel::Daerah, GroupLevel::Desa],
+                            onlyIds: $ids !== [] ? $ids : null,
+                        );
+                    })
                     ->searchable()
                     ->preload()
                     ->required(),
@@ -42,7 +40,8 @@ class MeetingTypeForm
                     ->label('Judul Bawaan Pertemuan')
                     ->maxLength(200),
                 Toggle::make('is_active')
-                    ->label('Aktif')
+                    ->label('Status Aktif')
+                    ->inline(false)
                     ->default(true),
             ]);
     }

@@ -104,3 +104,17 @@ Keputusan arsitektur: Menu sidebar **`Peserta`** ([ParticipantResource.php](../.
 - [x] **Header Icon Button & Label Kehadiran Kalender ([show.blade.php](../../resources/views/calendar/show.blade.php)):**
   - Ubah tombol `Masukkan Password Preview` menjadi icon button (`lock`) dengan `title`/`aria-label`.
   - Gunakan label penuh dari `AttendanceStatus` (`Hadir`, `Izin`, `Tidak Hadir`) saat pertemuan berstatus `closed`, dan tampilkan **`Target Hadir`** (total snapshot) saat pertemuan masih berlangsung.
+
+---
+
+## 9. Format Hierarki Dropdown Grup & Alignment Toggle Form
+
+- [x] **Kode Tingkat Grup ([GroupLevel.php](../../app/Enums/GroupLevel.php)):**
+  - Tambahkan method `code(): string` (`DRH`, `DES`, `KEL`).
+- [x] **Helper Dropdown Hierarkis ([Group.php](../../app/Models/Group.php)):**
+  - Tambahkan `Group::dropdownOptions(?array $levels = null, bool $onlyActive = true, ?array $onlyIds = null)` yang mengurutkan **induk → anak** dengan format `(DRH) NAMA`, `(DES) NAMA`, `(KEL) NAMA`.
+- [x] **Dropdown & Toggle `Jenis Musyawarah` ([MeetingTypeForm.php](../../app/Filament/Resources/MeetingTypes/Schemas/MeetingTypeForm.php)):**
+  - Dropdown `Grup Pemilik` khusus memuat level `DRH` dan `DES` dengan format hierarkis.
+  - Toggle `Status Aktif` diberi `inline(false)` agar label sejajar rapi di atas toggle.
+- [x] **Filter Grup Peserta ([ParticipantsRelationManager.php](../../app/Filament/Resources/MeetingTypes/RelationManagers/ParticipantsRelationManager.php)):**
+  - Gunakan `Group::dropdownOptions(onlyActive: false)`.

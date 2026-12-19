@@ -134,4 +134,62 @@ class Group extends Model
 
         return $allIds;
     }
+
+    /**
+     * Build hierarchically ordered dropdown options formatted as "(CODE) NAME".
+     *
+     * @param  list<GroupLevel>|null  $levels
+     * @param  list<int>|null  $onlyIds
+     * @return array<int, string>
+     */
+    public static function dropdownOptions(?array $levels = null, bool $onlyActive = true, ?array $onlyIds = null): array
+    {
+        $query = self::query()->orderBy('name');
+
+        if ($onlyActive) {
+            $query->where('is_active', true);
+        }
+
+        if ($levels !== null && $levels !== []) {
+            $query->whereIn('level', array_map(static fn (GroupLevel $level): string => $level->value, $levels));
+        }
+
+        if ($onlyIds !== null && $onlyIds !== []) {
+            $query->whereIn('id', $onlyIds);
+        }
+
+        $groups = $query->get(['id', 'parent_id', 'name', 'level']);
+        $byParent = $groups->groupBy(static fn (self $group): int => (int) ($group->parent_id ?? 0));
+        $options = [];
+        $visited = [];
+
+        $walk = static function (int $parentId) use (&$walk, &$options, &$visited, $byParent): void {
+            foreach ($byParent->get($parentId, collect()) as $group) {
+                $id = (int) $group->getKey();
+                if (isset($visited[$id])) {
+                    continue;
+                }
+
+                $visited[$id] = true;
+                $levelCode = $group->level instanceof GroupLevel ? $group->level->code() : 'GRP';
+                $options[$id] = "({$levelCode}) {$group->name}";
+
+                $walk($id);
+            }
+        };
+
+        $walk(0);
+
+        foreach ($groups as $group) {
+            $id = (int) $group->getKey();
+            if (! isset($visited[$id])) {
+                $visited[$id] = true;
+                $levelCode = $group->level instanceof GroupLevel ? $group->level->code() : 'GRP';
+                $options[$id] = "({$levelCode}) {$group->name}";
+                $walk($id);
+            }
+        }
+
+        return $options;
+    }
 }

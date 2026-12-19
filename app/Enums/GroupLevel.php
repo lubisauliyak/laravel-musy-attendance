@@ -33,4 +33,13 @@ enum GroupLevel: string implements HasColor, HasLabel
             self::Kelompok => 'Kelompok',
         };
     }
+
+    public function code(): string
+    {
+        return match ($this) {
+            self::Daerah => 'DRH',
+            self::Desa => 'DES',
+            self::Kelompok => 'KEL',
+        };
+    }
 }
