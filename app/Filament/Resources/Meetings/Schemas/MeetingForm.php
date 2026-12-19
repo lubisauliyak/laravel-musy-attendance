@@ -49,7 +49,8 @@ class MeetingForm
                             ->searchable()
                             ->preload()
                             ->live()
-                            ->disabled(fn (?Meeting $record): bool => $record !== null && $record->status !== MeetingStatus::Draft)
+                            ->disabled(fn (?Meeting $record, mixed $livewire): bool => ($record !== null && $record->status !== MeetingStatus::Draft) || ($record === null && filled($livewire->lockedMeetingTypeUid ?? null)))
+                            ->dehydrated()
                             ->required(),
                         Select::make('meeting_type_id')
                             ->label('Jenis Musy')
@@ -71,7 +72,8 @@ class MeetingForm
                                     $set('title', $type->default_title);
                                 }
                             })
-                            ->disabled(fn (?Meeting $record): bool => $record !== null && $record->status !== MeetingStatus::Draft)
+                            ->disabled(fn (?Meeting $record, mixed $livewire): bool => ($record !== null && $record->status !== MeetingStatus::Draft) || ($record === null && filled($livewire->lockedMeetingTypeUid ?? null)))
+                            ->dehydrated()
                             ->required(),
                         TextInput::make('title')
                             ->label('Judul Pertemuan')

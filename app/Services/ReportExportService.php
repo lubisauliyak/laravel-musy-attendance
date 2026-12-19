@@ -61,11 +61,7 @@ class ReportExportService
 
             $no = 1;
             foreach ($rows as $row) {
-                $statusLabel = match ($row->attendance_status) {
-                    AttendanceStatus::Present->value => 'Hadir',
-                    AttendanceStatus::Excused->value => 'Izin',
-                    default => 'Tidak Hadir',
-                };
+                $statusLabel = AttendanceStatus::labelFor($row->attendance_status);
 
                 $writer->addRow(Row::fromValues([
                     $no++,
@@ -193,12 +189,10 @@ class ReportExportService
 
                 foreach ($matrix['meetings'] as $m) {
                     $cell = $row['cells'][$m['id']];
-                    $line[] = match ($cell['status']) {
-                        'hadir' => $cell['is_represented'] ? "H ({$cell['delegate_label']})" : 'H',
-                        'izin' => 'I',
-                        'tidak_hadir' => 'TH',
-                        default => '-',
-                    };
+                    $shortCode = AttendanceStatus::shortCodeFor($cell['status']);
+                    $line[] = $cell['status'] === 'hadir' && $cell['is_represented']
+                        ? "{$shortCode} ({$cell['delegate_label']})"
+                        : $shortCode;
                 }
 
                 array_push(

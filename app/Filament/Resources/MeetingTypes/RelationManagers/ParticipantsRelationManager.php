@@ -69,6 +69,7 @@ class ParticipantsRelationManager extends RelationManager
                         Select::make('filter_group_id')
                             ->label('Filter Grup')
                             ->options(fn (): array => Group::query()->orderBy('name')->pluck('name', 'id')->all())
+                            ->default(fn (): ?int => $this->getOwnerRecord()->group_id)
                             ->searchable()
                             ->live()
                             ->afterStateUpdated(fn (Set $set): mixed => $set('participant_ids', [])),

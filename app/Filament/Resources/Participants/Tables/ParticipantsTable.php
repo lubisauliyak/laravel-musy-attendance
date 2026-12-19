@@ -61,64 +61,74 @@ class ParticipantsTable
                     ->label('Status Aktif'),
             ])
             ->recordActions([
-                ActionGroup::make([
-                    ViewAction::make(),
-                    Action::make('download_qr')
-                        ->label('Unduh QR')
-                        ->icon(Heroicon::OutlinedQrCode)
-                        ->action(function (Participant $record, QrCardService $qrCardService): StreamedResponse {
-                            $record->loadMissing(['group', 'position']);
-                            $png = $qrCardService->generatePng($record);
-                            $filename = $qrCardService->buildFilename($record);
-
-                            return response()->streamDownload(
-                                static function () use ($png): void {
-                                    echo $png;
-                                },
-                                $filename,
-                                ['Content-Type' => 'image/png']
-                            );
-                        }),
-                    EditAction::make(),
-                    DeleteAction::make(),
-                    RestoreAction::make(),
-                ]),
+                self::recordActionGroup(),
             ])
             ->toolbarActions([
-                BulkActionGroup::make([
-                    BulkAction::make('download_qr_bulk')
-                        ->label('Unduh QR terpilih')
-                        ->icon(Heroicon::OutlinedArrowDownTray)
-                        ->action(function (Collection $records, QrCardService $qrCardService): ?BinaryFileResponse {
-                            if ($records->count() > QrCardService::DEFAULT_BATCH_SIZE) {
-                                Notification::make()
-                                    ->warning()
-                                    ->title('Terlalu banyak peserta dipilih')
-                                    ->body('Maksimal '.QrCardService::DEFAULT_BATCH_SIZE.' peserta per unduhan ZIP agar aman di server.')
-                                    ->send();
-
-                                return null;
-                            }
-
-                            $batch = $qrCardService->createZipBatch($records);
-
-                            if ($batch['conflicts'] !== []) {
-                                $summary = collect($batch['conflicts'])
-                                    ->map(static fn (array $item): string => "{$item['original_name']} -> {$item['resolved_name']}")
-                                    ->implode(', ');
-
-                                Notification::make()
-                                    ->warning()
-                                    ->title('Ada nama file QR yang bentrok')
-                                    ->body("Penamaan otomatis disesuaikan: {$summary}")
-                                    ->send();
-                            }
-
-                            return response()->download($batch['path'], $batch['filename'])->deleteFileAfterSend(true);
-                        }),
-                    DeleteBulkAction::make(),
-                    RestoreBulkAction::make(),
-                ]),
+                self::bulkActionGroup(),
             ]);
+    }
+
+    public static function recordActionGroup(): ActionGroup
+    {
+        return ActionGroup::make([
+            ViewAction::make(),
+            Action::make('download_qr')
+                ->label('Unduh QR')
+                ->icon(Heroicon::OutlinedQrCode)
+                ->action(function (Participant $record, QrCardService $qrCardService): StreamedResponse {
+                    $record->loadMissing(['group', 'position']);
+                    $png = $qrCardService->generatePng($record);
+                    $filename = $qrCardService->buildFilename($record);
+
+                    return response()->streamDownload(
+                        static function () use ($png): void {
+                            echo $png;
+                        },
+                        $filename,
+                        ['Content-Type' => 'image/png']
+                    );
+                }),
+            EditAction::make(),
+            DeleteAction::make(),
+            RestoreAction::make(),
+        ]);
+    }
+
+    public static function bulkActionGroup(): BulkActionGroup
+    {
+        return BulkActionGroup::make([
+            BulkAction::make('download_qr_bulk')
+                ->label('Unduh QR terpilih')
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->action(function (Collection $records, QrCardService $qrCardService): ?BinaryFileResponse {
+                    if ($records->count() > QrCardService::DEFAULT_BATCH_SIZE) {
+                        Notification::make()
+                            ->warning()
+                            ->title('Terlalu banyak peserta dipilih')
+                            ->body('Maksimal '.QrCardService::DEFAULT_BATCH_SIZE.' peserta per unduhan ZIP agar aman di server.')
+                            ->send();
+
+                        return null;
+                    }
+
+                    $batch = $qrCardService->createZipBatch($records);
+
+                    if ($batch['conflicts'] !== []) {
+                        $summary = collect($batch['conflicts'])
+                            ->map(static fn (array $item): string => "{$item['original_name']} -> {$item['resolved_name']}")
+                            ->implode(', ');
+
+                        Notification::make()
+                            ->warning()
+                            ->title('Ada nama file QR yang bentrok')
+                            ->body("Penamaan otomatis disesuaikan: {$summary}")
+                            ->send();
+                    }
+
+                    return response()->download($batch['path'], $batch['filename'])->deleteFileAfterSend(true);
+                }),
+            DeleteBulkAction::make(),
+            RestoreBulkAction::make(),
+        ]);
     }
 }

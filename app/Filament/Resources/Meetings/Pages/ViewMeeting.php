@@ -44,7 +44,18 @@ class ViewMeeting extends ViewRecord
 
     protected function resolveRecord(int|string $key): Model
     {
-        return parent::resolveRecord($key)->loadMissing(['attachments.uploader']);
+        return parent::resolveRecord($key)->loadMissing(['attachments.uploader', 'meetingType']);
+    }
+
+    /**
+     * @return array<int|string, string>
+     */
+    public function getBreadcrumbs(): array
+    {
+        /** @var Meeting $record */
+        $record = $this->getRecord();
+
+        return MeetingResource::getMeetingBreadcrumbs(record: $record);
     }
 
     /**

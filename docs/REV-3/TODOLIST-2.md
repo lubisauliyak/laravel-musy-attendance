@@ -6,7 +6,7 @@ Dokumen ini menjadi acuan eksekusi **Tahap 2** untuk memusatkan seluruh alur pen
 
 ## 1. Penyederhanaan Navigasi Sidebar (`MeetingResource`)
 
-- [ ] **Sembunyikan Menu Sidebar `Musyawarah` ([MeetingResource.php](../../app/Filament/Resources/Meetings/MeetingResource.php)):**
+- [x] **Sembunyikan Menu Sidebar `Musyawarah` ([MeetingResource.php](../../app/Filament/Resources/Meetings/MeetingResource.php)):**
   - Set `protected static bool $shouldRegisterNavigation = false;` agar menu sidebar `Pertemuan` lebih ringkas (hanya `Jenis Musyawarah` dan `Kalender Musyawarah`).
   - **Pertahankan seluruh route halaman `MeetingResource`** (`index`, `create`, `view`, `edit`) agar tautan langsung dari `Kalender Musyawarah`, `Live Monitor`, `Scanner`, dan `Matriks Kehadiran` ke `/admin/meetings/{uid}` tetap berjalan normal tanpa putus.
 
@@ -14,9 +14,9 @@ Dokumen ini menjadi acuan eksekusi **Tahap 2** untuk memusatkan seluruh alur pen
 
 ## 2. Pembuatan Musyawarah Otomatis dari `Jenis Musyawarah`
 
-- [ ] **Tombol `Buat Musyawarah` di Tab `Musyawarah` ([MeetingsRelationManager.php](../../app/Filament/Resources/MeetingTypes/RelationManagers/MeetingsRelationManager.php)):**
+- [x] **Tombol `Buat Musyawarah` di Tab `Musyawarah` ([MeetingsRelationManager.php](../../app/Filament/Resources/MeetingTypes/RelationManagers/MeetingsRelationManager.php)):**
   - Tambahkan `headerActions` **`Buat Musyawarah`** yang mengarah ke `MeetingResource::getUrl('create', ['meeting_type' => $ownerRecord->getRouteKey()])`.
-- [ ] **Auto-Fill Konteks `MeetingType` di [CreateMeeting.php](../../app/Filament/Resources/Meetings/Pages/CreateMeeting.php) & [MeetingForm.php](../../app/Filament/Resources/Meetings/Schemas/MeetingForm.php):**
+- [x] **Auto-Fill Konteks `MeetingType` di [CreateMeeting.php](../../app/Filament/Resources/Meetings/Pages/CreateMeeting.php) & [MeetingForm.php](../../app/Filament/Resources/Meetings/Schemas/MeetingForm.php):**
   - Saat `CreateMeeting` menerima query `?meeting_type={uid}`:
     - Validasi `MeetingType` masih aktif dan berada dalam cakupan akses user (untuk non-superadmin, pastikan `group_id` masuk `accessibleGroupIds()`).
     - Isi otomatis `meeting_type_id`, `group_id` (dari `MeetingType->group_id`), dan `title` (dari `MeetingType->default_title`).
@@ -26,9 +26,9 @@ Dokumen ini menjadi acuan eksekusi **Tahap 2** untuk memusatkan seluruh alur pen
 
 ## 3. Penyamakan Aksi & Pengalaman Tabel `MeetingsRelationManager`
 
-- [ ] **Ekstrak Aksi Bersama dari [MeetingsTable.php](../../app/Filament/Resources/Meetings/Tables/MeetingsTable.php):**
+- [x] **Ekstrak Aksi Bersama dari [MeetingsTable.php](../../app/Filament/Resources/Meetings/Tables/MeetingsTable.php):**
   - Refactor definisi `recordActions` (`Publikasikan`, `Tutup pertemuan`, `Duplikat`, `Lihat`, `Ubah`, `Hapus`) ke helper/method bersama di `MeetingsTable` (tanpa duplikasi kode) agar dapat dipakai ulang oleh `MeetingsRelationManager`.
-- [ ] **Lengkapi [MeetingsRelationManager.php](../../app/Filament/Resources/MeetingTypes/RelationManagers/MeetingsRelationManager.php):**
+- [x] **Lengkapi [MeetingsRelationManager.php](../../app/Filament/Resources/MeetingTypes/RelationManagers/MeetingsRelationManager.php):**
   - Gunakan aksi bersama dari `MeetingsTable` sehingga admin bisa langsung mempublikasikan, menutup, menduplikat, mengubah, atau menghapus musyawarah langsung dari tab `Musyawarah` pada `ViewMeetingType`.
   - Pertahankan kolom `Judul`, `Grup`, `Waktu Mulai`, `Status`, tambahkan kolom `Peserta` (`counts('meetingParticipants')`), filter `Status`, serta `recordUrl` menuju `ViewMeeting`.
 
@@ -36,20 +36,52 @@ Dokumen ini menjadi acuan eksekusi **Tahap 2** untuk memusatkan seluruh alur pen
 
 ## 4. Breadcrumb & Alur Kembali Terpadu
 
-- [ ] **Breadcrumb Hierarkis (`Jenis Musyawarah → {Nama Jenis} → Musyawarah`):**
+- [x] **Breadcrumb Hierarkis (`Jenis Musyawarah → {Nama Jenis} → Musyawarah`):**
   - Perbarui breadcrumb pada [CreateMeeting.php](../../app/Filament/Resources/Meetings/Pages/CreateMeeting.php), [ViewMeeting.php](../../app/Filament/Resources/Meetings/Pages/ViewMeeting.php), dan [EditMeeting.php](../../app/Filament/Resources/Meetings/Pages/EditMeeting.php) agar berakar ke `Jenis Musyawarah` → detail `ViewMeetingType` (`?tab=musyawarah`) → judul rapat terkait (atau `Buat Musyawarah`).
-- [ ] **Redirect Pasca-Hapus ([EditMeeting.php](../../app/Filament/Resources/Meetings/Pages/EditMeeting.php)):**
+- [x] **Redirect Pasca-Hapus ([EditMeeting.php](../../app/Filament/Resources/Meetings/Pages/EditMeeting.php)):**
   - Setelah menghapus rapat pada `EditMeeting`, arahkan kembali ke `ViewMeetingType` (`?tab=musyawarah`) milik jenis musyawarah terkait (bukan ke daftar `ListMeetings` yang tersembunyi dari sidebar).
 
 ---
 
 ## 5. Pengujian Otomatis & Verifikasi
 
-- [ ] **Feature Tests ([MasterDataResourcesTest.php](../../tests/Feature/MasterDataResourcesTest.php) / test khusus `MeetingType`):**
+- [x] **Feature Tests ([MasterDataResourcesTest.php](../../tests/Feature/MasterDataResourcesTest.php) / test khusus `MeetingType`):**
   - Verifikasi `MeetingResource::shouldRegisterNavigation()` bernilai `false` (tidak tampil di sidebar), sementara rute `/admin/meetings/{record}` (`view` & `edit`) tetap dapat diakses (`200`).
   - Verifikasi `CreateMeeting` dengan `?meeting_type={uid}` otomatis mengisi `meeting_type_id`, `group_id`, dan `default_title` serta menyimpan pertemuan baru dengan benar.
   - Verifikasi `MeetingsRelationManager` menampilkan tombol `Buat Musyawarah` dan aksi status (`Publikasikan`, `Tutup pertemuan`, `Duplikat`) berjalan konsisten.
-- [ ] **Dokumentasi & Kualitas Kode:**
+- [x] **Dokumentasi & Kualitas Kode:**
   - Perbarui catatan alur pada [DESIGN.md](../DESIGN.md) bila diperlukan.
   - Jalankan `php vendor/bin/pint --dirty --format agent`.
   - Jalankan `php artisan test --compact` dan pastikan 100% lulus.
+
+---
+
+## 6. Refaktor Sentralisasi Visual Status Kehadiran (`AttendanceStatus`)
+
+- [x] **Tambah Helper Tampilan di [AttendanceStatus.php](../../app/Enums/AttendanceStatus.php):**
+  - Tanpa menambah `case` baru ke database (nilai DB tetap `present` dan `excused`; `null` pada snapshot tetap berarti `Tidak Hadir`), tambahkan helper terpusat untuk tampilan:
+    - `shortCodeFor(?string $status): string` → `'H'`, `'I'`, `'TH'`
+    - `labelFor(?string $status): string` → `'Hadir'`, `'Izin'`, `'Tidak Hadir'`
+    - `badgeClassesFor(?string $status): string` → token warna badge Tailwind/Emerald-Slate sesuai [DESIGN.md](../DESIGN.md)
+- [x] **Ganti Hardcode di View & Service:**
+  - Gunakan helper `AttendanceStatus` pada [attendance-matrix.blade.php](../../resources/views/reports/attendance-matrix.blade.php), [live.blade.php](../../resources/views/meetings/live.blade.php), dan [ReportExportService.php](../../app/Services/ReportExportService.php) (serta view/service lain yang menampilkan status `H`/`I`/`TH`).
+- [x] **Verifikasi:**
+  - Jalankan `php vendor/bin/pint --dirty --format agent` dan `php artisan test --compact`.
+
+---
+
+## 7. Pengayaan Tab `Peserta` di `ViewGroup` & Modal Create/Edit (Menu Global Tetap Dipertahankan)
+
+Keputusan arsitektur: Menu sidebar **`Peserta`** ([ParticipantResource.php](../../app/Filament/Resources/Participants/ParticipantResource.php)) **tetap dipertahankan** sebagai direktori global lintas grup (`Daerah` / `Desa` / `Kelompok`) untuk pencarian cepat, filter `Dapukan`, dan unduh QR *bulk* (ZIP). Tab **`Peserta`** di `ViewGroup` diperkaya agar pengelolaan langsung dari dalam grup tetap nyaman, dan form Create/Edit `Peserta` diubah menjadi **modal popup** (menghapus rute halaman terpisah `create` & `edit`).
+
+- [x] **Modal Create/Edit di [ParticipantResource.php](../../app/Filament/Resources/Participants/ParticipantResource.php):**
+  - Hapus rute `create` dan `edit` dari `getPages()` sehingga `CreateAction` dan `EditAction` otomatis terbuka sebagai **modal popup** di `ListParticipants`, `ViewParticipant`, maupun tab `Peserta` pada `ViewGroup`.
+- [x] **Ekstrak Aksi Bersama di [ParticipantsTable.php](../../app/Filament/Resources/Participants/Tables/ParticipantsTable.php):**
+  - Ekstrak `recordActions` (`Lihat`, `Unduh QR`, `Ubah`, `Hapus`, `Pulihkan`) dan *bulk action* (`Unduh QR terpilih`, `Hapus`, `Pulihkan`) ke helper statis bersama (`recordActionGroup()` & `bulkActionGroup()`).
+- [x] **Perkaya [ParticipantsRelationManager.php](../../app/Filament/Resources/Groups/RelationManagers/ParticipantsRelationManager.php) pada `ViewGroup`:**
+  - Gunakan `ParticipantForm::configure($schema)` untuk modal `CreateAction` (**`Tambah Peserta`**) dan `EditAction` (otomatis mengisi `group_id` milik grup yang sedang dibuka).
+  - Gunakan aksi bersama (`recordActionGroup()` & `bulkActionGroup()`) dari `ParticipantsTable`.
+  - Tambahkan filter `Dapukan` (`position_id`) dan `Status Aktif` (`is_active`), serta `recordUrl` menuju `ViewParticipant`.
+- [x] **Pengujian & Verifikasi:**
+  - Feature test memastikan `ParticipantResource::shouldRegisterNavigation()` bernilai `true`, tab `Peserta` pada `ViewGroup` menampilkan **`Tambah Peserta`** dan filter/aksi bersama.
+  - Jalankan `php vendor/bin/pint --dirty --format agent` dan `php artisan test --compact`.

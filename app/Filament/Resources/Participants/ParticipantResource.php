@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Participants;
 
-use App\Filament\Resources\Participants\Pages\CreateParticipant;
-use App\Filament\Resources\Participants\Pages\EditParticipant;
 use App\Filament\Resources\Participants\Pages\ListParticipants;
 use App\Filament\Resources\Participants\Pages\ViewParticipant;
 use App\Filament\Resources\Participants\Schemas\ParticipantForm;
@@ -52,9 +50,7 @@ class ParticipantResource extends Resource
     {
         return [
             'index' => ListParticipants::route('/'),
-            'create' => CreateParticipant::route('/create'),
             'view' => ViewParticipant::route('/{record}'),
-            'edit' => EditParticipant::route('/{record}/edit'),
         ];
     }
 

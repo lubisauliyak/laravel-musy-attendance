@@ -10,13 +10,16 @@ use App\Filament\Resources\Meetings\RelationManagers\AuditLogsRelationManager;
 use App\Filament\Resources\Meetings\RelationManagers\MeetingParticipantsRelationManager;
 use App\Filament\Resources\Meetings\Schemas\MeetingForm;
 use App\Filament\Resources\Meetings\Tables\MeetingsTable;
+use App\Filament\Resources\MeetingTypes\MeetingTypeResource;
 use App\Models\Meeting;
+use App\Models\MeetingType;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 class MeetingResource extends Resource
@@ -34,6 +37,8 @@ class MeetingResource extends Resource
     protected static ?string $pluralModelLabel = 'Musyawarah';
 
     protected static ?int $navigationSort = 2;
+
+    protected static bool $shouldRegisterNavigation = false;
 
     public static function form(Schema $schema): Schema
     {
@@ -69,5 +74,35 @@ class MeetingResource extends Resource
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
+    }
+
+    /**
+     * @return array<int|string, string>
+     */
+    public static function getMeetingBreadcrumbs(?Meeting $record = null, ?MeetingType $meetingType = null, ?string $tail = null): array
+    {
+        $breadcrumbs = [
+            MeetingTypeResource::getUrl('index') => 'Jenis Musyawarah',
+        ];
+
+        $resolvedType = $meetingType ?? $record?->meetingType;
+        if ($resolvedType !== null) {
+            $breadcrumbs[MeetingTypeResource::getUrl('view', ['record' => $resolvedType, 'tab' => 'musyawarah'])] = Str::limit($resolvedType->name, 30);
+        }
+
+        if ($record !== null) {
+            $title = Str::limit($record->title, 30);
+            if ($tail !== null && $tail !== '') {
+                $breadcrumbs[static::getUrl('view', ['record' => $record])] = $title;
+            } else {
+                $breadcrumbs[] = $title;
+            }
+        }
+
+        if ($tail !== null && $tail !== '') {
+            $breadcrumbs[] = $tail;
+        }
+
+        return $breadcrumbs;
     }
 }

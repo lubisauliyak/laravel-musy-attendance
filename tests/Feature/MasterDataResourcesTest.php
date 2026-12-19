@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\GroupLevel;
+use App\Enums\MeetingStatus;
+use App\Enums\UserRole;
 use App\Filament\Resources\Groups\GroupResource;
 use App\Filament\Resources\Meetings\MeetingResource;
 use App\Filament\Resources\MeetingTypes\MeetingTypeResource;
@@ -170,5 +173,57 @@ class MasterDataResourcesTest extends TestCase
             ->assertSee('Informasi Umum')
             ->assertSee('Kehadiran Peserta')
             ->assertSee('Log');
+    }
+
+    public function test_meeting_flow_is_centralized_under_meeting_type(): void
+    {
+        $group = Group::query()->create([
+            'name' => 'DAERAH TEST CENTRAL',
+            'level' => GroupLevel::Daerah,
+            'is_active' => true,
+        ]);
+
+        $admin = User::factory()->create([
+            'group_id' => $group->getKey(),
+            'role' => UserRole::Admin,
+            'is_active' => true,
+        ]);
+
+        $meetingType = MeetingType::query()->create([
+            'group_id' => $group->getKey(),
+            'name' => 'Musy Daerah Terpusat',
+            'default_title' => 'Rapat Daerah Terpusat',
+            'is_active' => true,
+        ]);
+
+        $meeting = Meeting::query()->create([
+            'group_id' => $group->getKey(),
+            'meeting_type_id' => $meetingType->getKey(),
+            'title' => 'Rapat Daerah #1',
+            'starts_at' => now()->addDay(),
+            'status' => MeetingStatus::Draft,
+            'created_by' => $admin->getKey(),
+        ]);
+
+        $this->actingAs($admin);
+
+        $this->assertFalse(MeetingResource::shouldRegisterNavigation());
+
+        $this->get(MeetingResource::getUrl('view', ['record' => $meeting]))
+            ->assertOk()
+            ->assertSee($meetingType->name);
+
+        $this->get(MeetingResource::getUrl('edit', ['record' => $meeting]))
+            ->assertOk()
+            ->assertSee($meetingType->name);
+
+        $this->get(MeetingTypeResource::getUrl('view', ['record' => $meetingType, 'tab' => 'musyawarah']))
+            ->assertOk()
+            ->assertSee('Buat Musyawarah')
+            ->assertSee('Daftar Musyawarah');
+
+        $this->get(MeetingResource::getUrl('create', ['meeting_type' => $meetingType->uid]))
+            ->assertOk()
+            ->assertSee('Rapat Daerah Terpusat');
     }
 }

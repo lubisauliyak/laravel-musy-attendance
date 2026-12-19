@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\MeetingTypes;
 
-use App\Filament\Resources\MeetingTypes\Pages\CreateMeetingType;
-use App\Filament\Resources\MeetingTypes\Pages\EditMeetingType;
 use App\Filament\Resources\MeetingTypes\Pages\ListMeetingTypes;
 use App\Filament\Resources\MeetingTypes\Pages\ManageMeetingTypeParticipants;
 use App\Filament\Resources\MeetingTypes\Pages\ViewMeetingType;
@@ -56,9 +54,7 @@ class MeetingTypeResource extends Resource
     {
         return [
             'index' => ListMeetingTypes::route('/'),
-            'create' => CreateMeetingType::route('/create'),
             'view' => ViewMeetingType::route('/{record}'),
-            'edit' => EditMeetingType::route('/{record}/edit'),
             'participants' => ManageMeetingTypeParticipants::route('/{record}/participants'),
         ];
     }

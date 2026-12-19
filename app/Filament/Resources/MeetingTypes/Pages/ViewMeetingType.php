@@ -46,6 +46,9 @@ class ViewMeetingType extends ViewRecord
                             ->id('informasi-umum')
                             ->schema([
                                 Section::make('Informasi Utama')
+                                    ->headerActions([
+                                        EditAction::make(),
+                                    ])
                                     ->schema([
                                         TextEntry::make('name')
                                             ->label('Nama Jenis Musyawarah'),
@@ -114,12 +117,5 @@ class ViewMeetingType extends ViewRecord
                             ]),
                     ]),
             ]);
-    }
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            EditAction::make(),
-        ];
     }
 }

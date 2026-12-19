@@ -258,14 +258,10 @@
                                             class="px-2 py-2 text-center tabular-nums border-r border-slate-200"
                                             @if ($cell['delegate_label']) title="Utusan: {{ $cell['delegate_label'] }}" @endif
                                         >
-                                            @if ($cell['status'] === 'hadir')
-                                                <span class="inline-flex items-center rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-800">
-                                                    <span>H</span>@if ($cell['is_represented'])<span class="ml-0.5 text-[10px] opacity-80">·U</span>@endif
+                                            @if (in_array($cell['status'], ['hadir', 'izin', 'tidak_hadir'], true))
+                                                <span class="inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold {{ \App\Enums\AttendanceStatus::badgeClassesFor($cell['status']) }}">
+                                                    <span>{{ \App\Enums\AttendanceStatus::shortCodeFor($cell['status']) }}</span>@if ($cell['status'] === 'hadir' && $cell['is_represented'])<span class="ml-0.5 text-[10px] opacity-80">·U</span>@endif
                                                 </span>
-                                            @elseif ($cell['status'] === 'izin')
-                                                <span class="inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800">I</span>
-                                            @elseif ($cell['status'] === 'tidak_hadir')
-                                                <span class="inline-flex items-center rounded bg-red-100 px-1.5 py-0.5 text-xs font-semibold text-red-800">TH</span>
                                             @else
                                                 <span class="text-slate-400">—</span>
                                             @endif

@@ -87,24 +87,8 @@ class MeetingTypeService
      */
     public function syncParticipants(MeetingType $meetingType, array $participantIds, User $actor): array
     {
-        $accessibleGroupIds = $actor->accessibleGroupIds();
-
-        if (! $actor->is_active || ! $actor->isAdmin() || ! in_array((int) $meetingType->group_id, $accessibleGroupIds, true)) {
-            throw new AuthorizationException('Anda tidak berhak mengubah Jenis Musy ini.');
-        }
-
         $ids = array_values(array_unique(array_map('intval', $participantIds)));
-
-        if ($ids !== []) {
-            $outsideScopeExists = Participant::withoutGlobalScope(GroupScope::class)
-                ->whereIn('id', $ids)
-                ->whereNotIn('group_id', $accessibleGroupIds)
-                ->exists();
-
-            if ($outsideScopeExists) {
-                throw new InvalidArgumentException('Terdapat peserta di luar lingkup grup Anda.');
-            }
-        }
+        $this->authorizeActor($meetingType, $ids, $actor);
 
         $summary = $this->buildSelectionSummary($meetingType, $ids);
 
@@ -147,24 +131,8 @@ class MeetingTypeService
      */
     public function attachParticipants(MeetingType $meetingType, array $participantIds, User $actor): array
     {
-        $accessibleGroupIds = $actor->accessibleGroupIds();
-
-        if (! $actor->is_active || ! $actor->isAdmin() || ! in_array((int) $meetingType->group_id, $accessibleGroupIds, true)) {
-            throw new AuthorizationException('Anda tidak berhak mengubah Jenis Musy ini.');
-        }
-
         $ids = array_values(array_unique(array_map('intval', $participantIds)));
-
-        if ($ids !== []) {
-            $outsideScopeExists = Participant::withoutGlobalScope(GroupScope::class)
-                ->whereIn('id', $ids)
-                ->whereNotIn('group_id', $accessibleGroupIds)
-                ->exists();
-
-            if ($outsideScopeExists) {
-                throw new InvalidArgumentException('Terdapat peserta di luar lingkup grup Anda.');
-            }
-        }
+        $this->authorizeActor($meetingType, $ids, $actor);
 
         $summary = $this->buildSelectionSummary($meetingType, $ids);
 
@@ -187,5 +155,38 @@ class MeetingTypeService
         });
 
         return $summary;
+    }
+
+    /**
+     * Authorize actor and ensure selected participants belong to accessible groups.
+     *
+     * @param  list<int>  $ids
+     */
+    private function authorizeActor(MeetingType $meetingType, array $ids, User $actor): void
+    {
+        if (! $actor->is_active) {
+            throw new AuthorizationException('Anda tidak berhak mengubah Jenis Musy ini.');
+        }
+
+        if ($actor->isSuperadmin()) {
+            return;
+        }
+
+        $accessibleGroupIds = $actor->accessibleGroupIds();
+
+        if (! $actor->isAdmin() || ! in_array((int) $meetingType->group_id, $accessibleGroupIds, true)) {
+            throw new AuthorizationException('Anda tidak berhak mengubah Jenis Musy ini.');
+        }
+
+        if ($ids !== []) {
+            $outsideScopeExists = Participant::withoutGlobalScope(GroupScope::class)
+                ->whereIn('id', $ids)
+                ->whereNotIn('group_id', $accessibleGroupIds)
+                ->exists();
+
+            if ($outsideScopeExists) {
+                throw new InvalidArgumentException('Terdapat peserta di luar lingkup grup Anda.');
+            }
+        }
     }
 }

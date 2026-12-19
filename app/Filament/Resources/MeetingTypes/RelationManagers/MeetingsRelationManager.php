@@ -4,8 +4,11 @@ namespace App\Filament\Resources\MeetingTypes\RelationManagers;
 
 use App\Enums\MeetingStatus;
 use App\Filament\Resources\Meetings\MeetingResource;
+use App\Filament\Resources\Meetings\Tables\MeetingsTable;
 use App\Models\Meeting;
+use Filament\Actions\Action;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -28,6 +31,13 @@ class MeetingsRelationManager extends RelationManager
             ->heading('Daftar Musyawarah')
             ->defaultSort('starts_at', 'desc')
             ->recordUrl(fn (Meeting $record): string => MeetingResource::getUrl('view', ['record' => $record]))
+            ->headerActions([
+                Action::make('create_meeting')
+                    ->label('Buat Musyawarah')
+                    ->icon(Heroicon::OutlinedPlus)
+                    ->color('primary')
+                    ->url(fn (): string => MeetingResource::getUrl('create', ['meeting_type' => $this->getOwnerRecord()->getRouteKey()])),
+            ])
             ->columns([
                 TextColumn::make('title')
                     ->label('Judul')
@@ -43,11 +53,18 @@ class MeetingsRelationManager extends RelationManager
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge(),
+                TextColumn::make('meeting_participants_count')
+                    ->label('Peserta')
+                    ->counts('meetingParticipants')
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
                     ->label('Status')
                     ->options(MeetingStatus::class),
+            ])
+            ->recordActions([
+                MeetingsTable::recordActionGroup(),
             ]);
     }
 }

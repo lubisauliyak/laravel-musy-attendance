@@ -186,19 +186,9 @@
                                 <td class="px-4 py-3.5 text-slate-600">{{ $participant->position_name }}</td>
                                 <td class="px-4 py-3.5 text-slate-600">{{ $participant->group_name }}</td>
                                 <td class="px-4 py-3.5">
-                                    @if ($participant->status === 'present')
-                                        <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 print:bg-transparent print:border print:border-slate-400 print:text-slate-900">
-                                            Hadir
-                                        </span>
-                                    @elseif ($participant->status === 'excused')
-                                        <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 print:bg-transparent print:border print:border-slate-400 print:text-slate-900">
-                                            Izin
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-700 print:bg-transparent print:border-slate-300 print:text-slate-700">
-                                            {{ $isClosed ? 'Tidak hadir' : 'Belum tercatat' }}
-                                        </span>
-                                    @endif
+                                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ \App\Enums\AttendanceStatus::badgeClassesFor($participant->status) }} print:bg-transparent print:border print:border-slate-400 print:text-slate-900">
+                                        {{ $participant->status === null && ! $isClosed ? 'Belum tercatat' : \App\Enums\AttendanceStatus::labelFor($participant->status) }}
+                                    </span>
                                 </td>
                                 <td class="px-4 py-3.5 text-slate-600">{{ $participant->delegate_name !== null ? "{$participant->delegate_name} ({$participant->delegate_position_name})" : ($participant->represented_by ?? '-') }}</td>
                             </tr>
