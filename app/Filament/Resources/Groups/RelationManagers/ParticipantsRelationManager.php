@@ -27,6 +27,11 @@ class ParticipantsRelationManager extends RelationManager
         return (string) $ownerRecord->participants()->count();
     }
 
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
     public function form(Schema $schema): Schema
     {
         return ParticipantForm::configure($schema);

@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\IconPosition;
 use Filament\Support\Enums\Size;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Js;
@@ -38,13 +39,6 @@ class ViewGroup extends ViewRecord
         return [];
     }
 
-    protected function getHeaderActions(): array
-    {
-        return [
-            EditAction::make(),
-        ];
-    }
-
     public function infolist(Schema $schema): Schema
     {
         return $schema
@@ -57,6 +51,9 @@ class ViewGroup extends ViewRecord
                             ->id('informasi-umum')
                             ->schema([
                                 Section::make('Informasi Utama')
+                                    ->headerActions([
+                                        EditAction::make(),
+                                    ])
                                     ->schema([
                                         TextEntry::make('name')
                                             ->label('Nama Grup'),
@@ -109,6 +106,12 @@ class ViewGroup extends ViewRecord
                                                     ->color(fn (Group $record): string => $record->is_calendar_public ? 'warning' : 'success')
                                                     ->icon(Heroicon::OutlinedGlobeAlt)
                                                     ->size(Size::Small)
+                                                    ->requiresConfirmation()
+                                                    ->modalHeading(fn (Group $record): string => $record->is_calendar_public ? 'Nonaktifkan Preview Kalender Publik?' : 'Aktifkan Preview Kalender Publik?')
+                                                    ->modalDescription(fn (Group $record): string => $record->is_calendar_public
+                                                        ? 'Pengunjung tanpa login tidak akan dapat membuka kalender publik grup ini lagi hingga diaktifkan kembali.'
+                                                        : 'Pengunjung yang memiliki link kalender dapat melihat jadwal publik grup ini tanpa login (notulensi & lampiran tetap terkunci password).')
+                                                    ->modalSubmitActionLabel(fn (Group $record): string => $record->is_calendar_public ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan')
                                                     ->action(function (Group $record): void {
                                                         $record->update([
                                                             'is_calendar_public' => ! $record->is_calendar_public,
@@ -130,6 +133,11 @@ class ViewGroup extends ViewRecord
                                                     ->label(fn (Group $record): string => $record->calendar_preview_password ? 'Ubah Password' : 'Atur Password')
                                                     ->icon(Heroicon::OutlinedKey)
                                                     ->size(Size::Small)
+                                                    ->modalWidth(Width::Medium)
+                                                    ->modalSubmitActionLabel('Simpan')
+                                                    ->modalDescription(fn (Group $record): ?string => filled($record->calendar_preview_password)
+                                                        ? 'Mengubah password akan membuat link lengkap (?k=...) lama tidak berlaku lagi. Lanjutkan dengan memasukkan password baru.'
+                                                        : null)
                                                     ->form([
                                                         TextInput::make('password')
                                                             ->label('Password Preview Lengkap')

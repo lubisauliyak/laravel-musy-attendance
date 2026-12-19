@@ -30,7 +30,17 @@ class ParticipantsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->defaultSort('name')
+            ->modifyQueryUsing(function ($query) {
+                return $query
+                    ->select('participants.*')
+                    ->leftJoin('groups as pg_group', 'pg_group.id', '=', 'participants.group_id')
+                    ->leftJoin('groups as pg_parent', 'pg_parent.id', '=', 'pg_group.parent_id')
+                    ->leftJoin('positions as pg_pos', 'pg_pos.id', '=', 'participants.position_id')
+                    ->orderByRaw('COALESCE(pg_parent.name, pg_group.name) asc')
+                    ->orderBy('pg_group.name')
+                    ->orderByRaw('COALESCE(pg_pos.sort_order, 9999) asc')
+                    ->orderBy('participants.name');
+            })
             ->columns([
                 TextColumn::make('member_code')
                     ->label('Kode')

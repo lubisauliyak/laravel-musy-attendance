@@ -28,7 +28,9 @@ class GroupCalendarController extends Controller
             && ($user->isSuperadmin() || ($user->isAdmin() && in_array((int) $group->getKey(), $user->accessibleGroupIds(), true)));
 
         if (! $isAuthorized && ! $group->is_calendar_public) {
-            abort(403, 'Preview kalender publik dinonaktifkan untuk grup ini.');
+            return response()->view('calendar.disabled', [
+                'group' => $group,
+            ], 403);
         }
 
         $sessionKey = "calendar_unlocked_{$group->uid}";

@@ -98,10 +98,11 @@
                     <button
                         type="button"
                         @click="showPasswordModal = true"
-                        class="min-h-11 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-800 transition-colors"
+                        title="Masukkan Password Preview"
+                        aria-label="Masukkan Password Preview"
+                        class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg bg-emerald-700 px-3 py-2 text-white shadow-sm hover:bg-emerald-800 transition-colors"
                     >
-                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
-                        <span>Masukkan Password Preview</span>
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
                     </button>
                 @endif
 
@@ -296,15 +297,19 @@
                                 <div class="grid grid-cols-3 gap-1.5 rounded-lg bg-slate-50 p-2 text-center text-[11px] tabular-nums">
                                     <div>
                                         <div class="font-bold text-emerald-700" x-text="ev.attendance_summary.hadir"></div>
-                                        <div class="text-slate-500">Hadir</div>
+                                        <div class="text-slate-500">{{ \App\Enums\AttendanceStatus::Present->label() }}</div>
                                     </div>
                                     <div>
                                         <div class="font-bold text-amber-700" x-text="ev.attendance_summary.izin"></div>
-                                        <div class="text-slate-500">Izin</div>
+                                        <div class="text-slate-500">{{ \App\Enums\AttendanceStatus::Excused->label() }}</div>
                                     </div>
                                     <div>
-                                        <div class="font-bold text-red-700" x-text="ev.attendance_summary.tidak_hadir"></div>
-                                        <div class="text-slate-500">TH</div>
+                                        <div
+                                            class="font-bold"
+                                            :class="ev.status === 'closed' ? 'text-red-700' : 'text-slate-700'"
+                                            x-text="ev.status === 'closed' ? ev.attendance_summary.tidak_hadir : ev.attendance_summary.total"
+                                        ></div>
+                                        <div class="text-slate-500" x-text="ev.status === 'closed' ? '{{ \App\Enums\AttendanceStatus::labelFor(null) }}' : 'Target Hadir'"></div>
                                     </div>
                                 </div>
                             </template>

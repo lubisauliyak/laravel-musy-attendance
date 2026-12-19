@@ -85,3 +85,22 @@ Keputusan arsitektur: Menu sidebar **`Peserta`** ([ParticipantResource.php](../.
 - [x] **Pengujian & Verifikasi:**
   - Feature test memastikan `ParticipantResource::shouldRegisterNavigation()` bernilai `true`, tab `Peserta` pada `ViewGroup` menampilkan **`Tambah Peserta`** dan filter/aksi bersama.
   - Jalankan `php vendor/bin/pint --dirty --format agent` dan `php artisan test --compact`.
+
+---
+
+## 8. Penyesuaian Halaman `ViewGroup`, Sortir Peserta, & Halaman Kalender Nonaktif
+
+- [x] **Tombol `Ubah` di `ViewGroup` ([ViewGroup.php](../../app/Filament/Resources/Groups/Pages/ViewGroup.php)):**
+  - Pindahkan `EditAction` dari `getHeaderActions()` ke `headerActions` pada section **`Informasi Utama`** di dalam tab `Informasi Umum` (seragam dengan `ViewMeetingType`).
+- [x] **Tombol `Tambah Peserta` di Tab `Peserta` ([ParticipantsRelationManager.php](../../app/Filament/Resources/Groups/RelationManagers/ParticipantsRelationManager.php)):**
+  - Override `isReadOnly(): bool { return false; }` agar tombol **`Tambah Peserta`** (`CreateAction`) dan aksi baris muncul di halaman `ViewGroup`.
+- [x] **Modal Password & Toggle Preview Kalender ([ViewGroup.php](../../app/Filament/Resources/Groups/Pages/ViewGroup.php)):**
+  - Modal `Atur Password` / `Ubah Password`: set lebar `Width::Medium`, label tombol **`Simpan`** (bukan `Kirim`), dan tampilkan peringatan konfirmasi apabila password sebelumnya sudah diatur.
+  - Aksi `toggle_calendar_public`: tambahkan `requiresConfirmation()` dengan keterangan jelas baik saat mengaktifkan maupun menonaktifkan.
+- [x] **Halaman Ramah Preview Kalender Nonaktif ([GroupCalendarController.php](../../app/Http/Controllers/GroupCalendarController.php) & [disabled.blade.php](../../resources/views/calendar/disabled.blade.php)):**
+  - Pengunjung publik (belum login) yang mengakses kalender saat `is_calendar_public = false` menerima halaman informatif ramah (HTTP `403`) dengan tombol masuk ke sistem.
+- [x] **Default Sort Tabel Peserta ([ParticipantsTable.php](../../app/Filament/Resources/Participants/Tables/ParticipantsTable.php)):**
+  - Urutkan default berdasarkan **Grup Induk** (`COALESCE(parent.name, group.name)`), lalu **Grup**, lalu **`positions.sort_order`**, lalu **Nama Peserta**.
+- [x] **Header Icon Button & Label Kehadiran Kalender ([show.blade.php](../../resources/views/calendar/show.blade.php)):**
+  - Ubah tombol `Masukkan Password Preview` menjadi icon button (`lock`) dengan `title`/`aria-label`.
+  - Gunakan label penuh dari `AttendanceStatus` (`Hadir`, `Izin`, `Tidak Hadir`) saat pertemuan berstatus `closed`, dan tampilkan **`Target Hadir`** (total snapshot) saat pertemuan masih berlangsung.
